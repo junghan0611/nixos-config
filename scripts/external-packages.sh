@@ -363,6 +363,42 @@ check() {
     fi
 }
 
+# Headless vendor bundle (includes its own Node); no GUI or service activation.
+install_orca() (
+    set -euo pipefail
+    local arch tag archive tmp dest link pending
+    case "$(uname -m)" in
+        aarch64) arch=arm64 ;;
+        x86_64) arch=x64 ;;
+        *) echo 'Unsupported Orca architecture' >&2; exit 1 ;;
+    esac
+    [[ $(uname -s) == Linux ]]
+    tag=$(gh release view -R stablyai/orca --json tagName --jq .tagName)
+    [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+    archive="orca-server-linux-$arch.tar.gz"
+    dest="$HOME/.local/opt/orca-server-${tag#v}"
+    link="$HOME/.local/bin/orca"
+    mkdir -p "${dest%/*}" "${link%/*}"
+    tmp=$(mktemp -d "${dest%/*}/.orca-install.XXXXXX")
+    pending="${link%/*}/.orca-link-${tmp##*.}"
+    trap 'rm -rf -- "$tmp"; rm -f -- "$pending"' EXIT
+    if [[ ! -e $dest ]]; then
+        gh release download "$tag" -R stablyai/orca -p "$archive" -p orca-server-sha256sums.txt -D "$tmp"
+        (cd "$tmp"; awk -v name="$archive" '$2 == name || $2 == "*" name' orca-server-sha256sums.txt | sha256sum -c -)
+        mkdir "$tmp/payload"
+        tar -xzf "$tmp/$archive" -C "$tmp/payload" --strip-components=1
+        [[ $("$tmp/payload/bin/orca-ide" --version) == "${tag#v}" ]]
+        mv -T -- "$tmp/payload" "$dest"
+    fi
+    [[ $("$dest/bin/orca-ide" --version) == "${tag#v}" ]]
+    if [[ -e $link || -L $link ]]; then
+        [[ -L $link && $(readlink "$link") == "$HOME"/.local/opt/orca-server-*/bin/orca-ide ]]
+    fi
+    ln -s "$dest/bin/orca-ide" "$pending"
+    mv -Tf -- "$pending" "$link"
+    success "Orca $tag ready at $link; running servers are not restarted"
+)
+
 # ── dispatch ─────────────────────────────────────────────────────────────────
 case "${1:-}" in
     check) check ;;
@@ -371,10 +407,11 @@ case "${1:-}" in
             pnpm)    install_pnpm ;;
             harness) install_harness ;;
             gog)     install_gog ;;
+            orca)    install_orca ;;
             uv)      install_uv ;;
             all)     install_pnpm; install_harness; install_gog; install_uv
                      echo ""; success "전체 설치/업그레이드 완료" ;;
-            *) error "사용법: external-packages.sh install <pnpm|harness|gog|uv|all>"; exit 1 ;;
+            *) error "사용법: external-packages.sh install <pnpm|harness|gog|uv|orca|all>"; exit 1 ;;
         esac
         ;;
     *)
