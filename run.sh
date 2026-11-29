@@ -148,6 +148,17 @@ execute_cmd() {
     return $status
 }
 
+# CUDA Ollama can exhaust Cyborg's RAM when a single derivation uses all cores.
+rebuild_device() {
+    local action="$1"
+    local limits=""
+    if [[ "$DEVICE" == "cyborg" ]]; then
+        limits=" --max-jobs 1 --cores 4"
+        info "Cyborg 빌드 제한: 패키지 1개, 패키지당 코어 4개 (CUDA 빌드 OOM 방지 목적)"
+    fi
+    execute_cmd "sudo nixos-rebuild ${action} --flake .#${DEVICE}${limits}"
+}
+
 # Main loop
 main() {
     cd "$FLAKE_DIR"
@@ -171,19 +182,19 @@ main() {
                 execute_cmd "nix flake lock --update-input home-manager"
                 ;;
             4)
-                execute_cmd "sudo nixos-rebuild test --flake .#${DEVICE}"
+                rebuild_device test
                 ;;
             5)
                 warn "영구 적용됩니다. 계속하시겠습니까? (y/N)"
                 read -p "> " confirm
                 if [[ "$confirm" =~ ^[Yy]$ ]]; then
-                    execute_cmd "sudo nixos-rebuild switch --flake .#${DEVICE}"
+                    rebuild_device switch
                 else
                     info "취소되었습니다."
                 fi
                 ;;
             6)
-                execute_cmd "sudo nixos-rebuild boot --flake .#${DEVICE}"
+                rebuild_device boot
                 ;;
             7)
                 execute_cmd "nix flake show"

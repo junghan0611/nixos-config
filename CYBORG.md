@@ -51,6 +51,10 @@ GLG 현장 보고: RX 470 데스크톱에서 Ventoy가 처음 보이지 않았�
 
 Andenken의 기존 8B/4096차원 인덱스에는 로컬 8B를 읽기 전용 비교 후보로 본다. 차원이 같아도 양자화·입력 처리 차이가 있으므로 다양한 쿼리로 OpenRouter 대비 지연과 상위 검색 결과를 검증하기 전에는 혼용하지 않는다. 4B는 VRAM 여유가 약 2.1 GiB 더 많지만 2560차원 별도 인덱스가 필요하다.
 
+### CUDA Ollama를 포함한 시스템 빌드
+
+`run.sh`의 `4`(test)·`5`(switch)·`6`(boot)는 Cyborg에서만 `--max-jobs 1 --cores 4`를 기본으로 쓴다. `--max-jobs`만 줄이면 패키지 내부 병렬도는 그대로다. 15 GiB RAM·스왑 없는 상태에서 Ollama CUDA 빌드가 `cmake -j 22`로 실행되어 데스크톱이 멎고 커널 OOM이 `nix`를 종료한 사례가 있다. 이 제한은 새 빌드부터 적용되며 실행 중인 빌드에는 소급되지 않는다. 직접 실행할 때도 `sudo nixos-rebuild boot --flake .#cyborg --max-jobs 1 --cores 4`처럼 두 제한을 함께 지정한다.
+
 ### 일상 사용: 부팅 시 CUDA Ollama
 
 Cyborg의 `ollama.service`는 부팅 때 자동 시작하고 `http://127.0.0.1:11435`에만 바인딩한다. 쿼리 모델은 `bge-m3:latest`(1024차원), `/v1/embeddings`를 사용한다. 서버 부팅은 모델 선적재와 다르다: 첫 요청에서 적재하고 마지막 사용 후 최대 8시간 유지한다. 모델 저장소는 기존 `/var/lib/ollama/models`를 재사용하며, 모델 파일이 없는 신규 설치에서는 `OLLAMA_HOST=127.0.0.1:11435 ollama pull bge-m3:latest`가 한 번 필요하다. 서버 상태는 `systemctl status ollama`와 `curl -fsS http://127.0.0.1:11435/api/version`으로 확인한다.
