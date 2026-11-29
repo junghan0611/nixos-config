@@ -164,7 +164,8 @@
           ghostty  # Primary terminal
           kitty    # Backup terminal
           xfce4-terminal  # Alternative terminal (26.05: xfce → top-level)
-          mpv
+          # Use the external yt-dlp on PATH instead of pulling Deno into the system build.
+          (mpv.override { youtubeSupport = false; })
         ];
       };
     };

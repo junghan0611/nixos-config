@@ -48,7 +48,8 @@
 #     → ~/.local/bin/gog (PATH). 스킬에 바이너리를 복제하지 않는다.
 #     다른 호스트/봇 배포는 별도 확인하며 로컬 갱신만으로 완료로 간주하지 않는다.
 #
-# [uv tool]  파이썬 앱. 현재 **비어 있다** — 아래 UV_TOOLS 참고.
+# [uv tool] yt-dlp: 26.05의 Deno → rusty-v8 GN 빌드 실패가 시스템 rebuild를 막아 이관.
+#   PyPI의 yt-dlp를 시스템 빌드와 분리한다. JS 런타임이 필요한 사이트는 별도 검증한다.
 #   nixpkgs가 `broken` 마킹했다는 사실만으로는 여기로 내려오지 않는다. 무엇이 왜 깨지는지
 #   먼저 재고, 우리 용도가 그 경로에 닿지 않으면 사유를 적은 오버레이로 1층에 담는다.
 #   선례: datasette (2026-09-04) — asgi-csrf broken 이었으나 실패 지점이 multipart POST
@@ -91,9 +92,8 @@ declare -A PNPM_CHECK=(
     [m365]="@pnp/cli-microsoft365"
 )
 
-# uv tool SSOT — 이 배열이 곧 `uv tool install` 대상 집합이다. 지금은 비어 있다.
-# 1층(nixpkgs)이 담을 수 있으면 1층이다. 여기는 정말 못 담을 때만.
-UV_TOOLS=()
+# uv tool SSOT — 이 배열이 곧 `uv tool install` 대상 집합이다.
+UV_TOOLS=(yt-dlp)
 
 # ── preflight ────────────────────────────────────────────────────────────────
 # pnpm 은 global-bin-dir(~/.config/pnpm/rc) 이 PATH 에 없으면 `add -g`/`list -g` 를

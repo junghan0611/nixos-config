@@ -354,7 +354,6 @@ in
     '')
   ] ++ lib.optionals (!isOracle) [
     # Oracle(헤드리스, 저장공간 민감)에서는 제외
-    quarto         # ~2.6 GB (문서 빌드)
     android-tools  # adb/fastboot (Oracle 불필요)
     mermaid-cli    # nodejs transitive (다이어그램 렌더)
     jira-cli-go    # CLI (Oracle 호스트에서 쓰지 않음)
