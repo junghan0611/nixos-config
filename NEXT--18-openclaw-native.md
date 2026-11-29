@@ -7,19 +7,20 @@
 - [x] **1. 설치 경로 결정** — Oracle 호스트의 Node 24 사용, npm의 `openclaw@2026.11.12`, `junghan`의 실제 HOME, 직접 실행.
 - [x] **2. Docker 종료 → 순정 설치와 첫 커밋** — 기존 컨테이너 정상 종료·보존, 11.12 설치·baseline, 실제 `~/.openclaw`의 첫 로컬 커밋 `5614e99`.
 - [x] **3. 전용 Zero Trust 웹 접속 경계** — 새 Cloudflare Web 연결 확인, 구 Caddy claw vhost와 Serve `/`→18789 퇴역, NixOS 전용 래퍼·임시 sudo 규칙 제거. Android 네이티브 앱은 후속.
-- [ ] **4. 기본 봇 검수 → 두 번째 커밋** ← CURRENT: 내장 GPT+Sign in with ChatGPT 로컬 턴 통과. Web 모델 턴·전환과 파일 수명을 기록하고 Claude를 검수한다. Codex app-server와 Android는 별도 후속.
+- [x] **4. 기본 봇 검수와 운영 리포** — GPT·Claude 웹 턴과 모델 전환 확인. 별도 private 운영 리포와 메뉴형 `run.sh` 마련.
+- [ ] **5. 하룻밤 관찰 후 설정** ← CURRENT: Gateway와 커넥터는 현재 구성으로 실행한다. 다음 세션에서 자동화의 모델 계정과 알림 경로를 검토한다.
 
 # NOW
 
-- Current: 21:44:01 KST 기존 Docker Gateway 정상 종료. 새 `~/.openclaw`에 순정 11.12 baseline을 생성했고 문서만 첫 로컬 커밋했다(`5614e99`). 원격 생성·푸시는 하지 않았다.
-- Next: 페어링된 브라우저에서 기본 봇의 내장 GPT 모델 턴과 모델 전환을 검수하고 Claude 및 세션 파일 변화를 기록한다. Gateway secret은 Oracle의 `~/.openclaw/gateway-token`(0600)에서만 직접 확인한다. CLI는 `~/.npm-global/bin/openclaw` 절대경로로 사용한다.
+- Current: OpenClaw 11.12는 `~/.openclaw/run.sh`로 직접 실행 중이다. Cloudflare Web에서 GPT 6.1 Terra와 Claude Opus 5.5 전환·응답을 확인했다. 기존 Docker는 정지 상태로 보존 중이다. OpenClaw 운영 기록과 메뉴는 별도 private 리포가 맡는다.
+- Next: 하룻밤 관찰 뒤 Gateway·커넥터와 세션 파일 변화를 확인한다. 자동화 한 건의 모델 실행 계정과 DM 전달 설정을 각각 검토한다. 부팅·재시작 방식, 스킬 추가와 Codex app-server·Android 검수는 그 뒤에 진행한다.
 - Read: [공식 설치 스크립트](https://openclaw.ai/install.sh), [설치 동작](https://docs.openclaw.ai/install/installer), [11.12 baseline setup](https://github.com/openclaw/openclaw/blob/v2026.11.12/docs/cli/setup.md), 운영자가 지정한 비공개 여름 실험 리포의 `AGENTS.md`와 `run-gateway.sh`.
 - Scope: 기본 봇 1개를 로컬 CLI와 Cloudflare 뒤 웹에서 검수한다. 기존 Docker 설정·상태·워크스페이스·봇·핫픽스는 가져오지 않는다. 검수는 `~/.openclaw`에서 진행한다. `~/openclaw`는 기존 Docker 운영 리포다.
 
 ## 2. 설치와 첫 Git 기준점
 
 - 2026-11-29 21:44 KST 실측: `docker exec <정확한 ID> /usr/local/bin/node /app/openclaw.mjs cron list --all --json`에서 6개(활성 2), 실행 중 0, 다음 예약 11-30 02:30 KST. `gateway call gateway.suspend.prepare --json`은 `ready`, `activeCount=0`, `blockers=[]`, 남은 TTL은 종료 예산 충족. 같은 셸에서 기존 ID `6559f01861d7`(이미지 `67683ca969f8…`)에 `docker update --restart=no` → `docker stop -t 60` → `exited`, PID/exit 0, OOM 없음과 `ss -H -lnt '( sport = :18789 )'` 빈 결과 확인. 컨테이너·기존 마운트 상태는 보존, 자동 재기동만 끔. 비공개 영수증 `/var/tmp/openclaw-1112-start.D9TnBcQK/`.
-- 복귀점: 승인 시 새 foreground writer 종료·18789 해제를 확인한 뒤에만 보존된 동일 Docker ID를 시작한다. Compose up/recreate 금지. 같은 ID도 entrypoint Doctor를 실행하므로 종료·RPC 확인 뒤 원래 `unless-stopped`를 복원한다. 새 `~/.openclaw`와 기존 `~/openclaw`는 섞지 않는다.
+- 복귀점: 승인 시 새 foreground writer를 종료하고 18790 종료 및 18789 미사용을 확인한 뒤 보존된 동일 Docker ID를 시작한다. Compose up/recreate 금지. 같은 ID도 entrypoint Doctor를 실행하므로 종료·RPC 확인 뒤 원래 `unless-stopped`를 복원한다. 새 `~/.openclaw`와 기존 `~/openclaw`는 섞지 않는다.
 - 21:44–21:45 KST 실측: 호스트 Node 24.22.3/SQLite 3.53.3/npm 11.19.1에서 정확 npm 설치, CLI `2026.11.12 (d8f98b6)`; 363 패키지, 의존성 3개 lifecycle 미허용 경고만 기록하고 권한 확대하지 않음. 설치 직후 `~/.openclaw` 및 18789 리스너 없음. `setup --baseline` 후에만 실제 HOME 아래 `openclaw.json`과 사본, client credentials SQLite, agent/shared/control SQLite, 기본 workspace와 별도 workspace `.git`이 생겼다. `agents/main/sessions`는 생겼으나 파일 없음. 로컬 목록 `home.before-baseline`, `home.after-baseline.tsv`에서 경계 비교. 루트 Git `5614e99`에는 `.gitignore`, `AGENTS.md`, `BASELINE.md`만 추적한다.
 - 이후 버전 비교도 정지·순정 초기 상태 → 기본값/로딩면 → 인증/실턴/모델 전환 → 파일 수명 관측 순서를 재사용한다. 이번은 11.12만 검증하며, 설치·복원 스킬 제작과 설정 선별 복원은 후속이다.
 
@@ -42,7 +43,7 @@
 
 ## 기본 검수 뒤
 
-- 두 번째 로컬 커밋 뒤 비밀·인증 DB·대화 원문 추적 여부를 확인하고, `~/.openclaw` 운영 리포의 개인 GitHub private 원격 `openclaw.junghanacs.com`을 연결한다.
+- `~/.openclaw` 운영 리포의 개인 GitHub private 원격 `openclaw.junghanacs.com`을 연결했다. Git은 운영 문서·메뉴만 추적한다. 모델 전환 행은 운영 리포의 `VALIDATION.md`에 기록한다.
 - OpenClaw 내장 스킬을 먼저 사용하고, 필요한 ClawHub 스킬과 개인 스킬은 하나씩 추가해 검수한다. Codex app-server 비교와 Android 앱은 독립 후속이다. Telegram은 필요할 때 한 세션을 연결하는 옵션으로 둔다.
 - 직접 실행 검수 뒤 Gateway와 전용 Cloudflare connector의 부팅·재시작 방식을 결정한다. 버전마다 순정 설치와 같은 검수를 반복할 수 있도록 절차를 운영 리포에 옮기고, 선별 복원을 설치·복원 스킬의 후속으로 둔다.
 - #18을 main에 반영할 때 이전 동등 이관용 Nix 유닛 초안과 Oracle 운영 문서의 구 접속 경로를 정리한다. 기존 Docker 보존본은 복귀 필요성과 정리 범위를 따로 판단한다.
@@ -53,7 +54,7 @@
 - 이후 전용 local-managed `oracle-openclaw`를 생성했다. connector의 `~/.cloudflared/oracle-openclaw.yml`·자격 파일은 0600, 유일 ingress는 승인 host → `127.0.0.1:18790`이며 Access JWT team/AUD 검증 필수 및 나머지 404, `cloudflared tunnel ingress validate` 통과. 전용 tmux `oracle-openclaw-connector`에서 edge 등록 4개 확인 후 proxied CNAME 적용·재조회. 계정/정책/cred 및 HTTP 원본 영수증은 비공개 `/var/tmp/oc-cf-preview.1sZwdefc/`.
 - 최초 로컬 리졸버는 이전 NXDOMAIN을 반환했으나 공용 1.1.1.1/8.8.8.8은 새 edge A 응답. origin 정지 중에도 공용 edge의 HTTPS `/`·`/health`와 WSS Upgrade는 Access 로그인 302였다.
 - 22:16 KST Web 복구: 기존 Access/Tunnel을 그대로 둔 채 11.12 tagged [Cloudflare 가이드](https://github.com/openclaw/openclaw/blob/v2026.11.12/docs/gateway/cloudflare-access.md)를 보고 `gateway.bind=loopback`, `port=18790`, 정확한 `publicOrigin`, `trustedProxies=[127.0.0.1/32]`, `auth.mode=token`만 batch dry-run 후 반영. `publicOrigin`을 Control UI 기본 origin으로 쓴다. 가이드의 헤더 기반 trusted-proxy auth나 Access bypass는 사용하지 않는다. 비공개 변경 전 config와 batch 영수증은 `/var/tmp/openclaw-1112-start.D9TnBcQK/`에 있다.
-- `~/.openclaw/run-web-gateway.sh`(0700, Git 제외)는 토큰 파일(0600)을 읽어 프로세스 env로만 전달한다. `tmux attach -t oracle-openclaw-gateway`의 foreground PID가 18790을 loopback에서만 리슨, 로컬 `/health` 200 및 token RPC `health.ok`. 18789 비리스닝, 구 Docker stop/no, connector tmux 살아 있음. origin 기동 뒤에도 비로그인 root/health/WS 3개 모두 Access 로그인 302, Oracle 로컬 resolver는 여전히 미해석이고 공용 DNS 별도로 정상. GLG 휴대폰 브라우저의 Access→Web Control UI 실제 연결 성공을 직접 보고받았다. Android 네이티브 앱이나 발급 토큰 TTL은 미검증. 기존 Serve/Caddy는 인계 시점에 그대로.
+- 현재 `~/.openclaw/run.sh`는 0600 토큰 파일을 읽어 프로세스 환경으로 전달한다. tmux `oracle-openclaw-gateway`가 18790 루프백에서 실행 중이며 로컬 `/health` 200과 RPC 정상, 18789 비리스닝, 구 Docker stop/no를 확인했다. origin 기동 뒤 비로그인 root/health/WS는 모두 Access 로그인 302였다. GLG가 휴대폰 브라우저로 Access와 Web Control UI 연결을 확인했다. Android 네이티브 앱과 발급 토큰 TTL은 미검증이다.
 
 - 읽기(21:52–21:54 KST): exact `openclaw.junghanacs.com` DNS 및 zone apex wildcard DNS 없음, 일치 Access 앱 및 별도 hostname route 없음. 기존 self-hosted Access 앱 3개, 계정 IdP 1개; 운영 앱 기존 정책은 명시 이메일 allow. piharness의 service-token 정책은 별도 선례이며 이 호스트에 복제하지 않는다. 로컬 관리 터널 aions/RDP/sorge를 재사용·변경하지 않는 전용 `oracle-openclaw` 안. `18789`, `18790` 모두 미리스닝, OpenClaw용 Serve 루트 `/`는 `127.0.0.1:18789`에만 매핑.
 - 1) 앱 `OpenClaw Oracle` (`self_hosted`, 정확한 호스트 전체 경로, 계정의 기존 IdP, 승인 168h)과 전용 `allow` 승인 identity만(기본 거부, bypass·everyone·service-token 없음). 앱과 정책을 다시 읽어 일치할 때만 다음 단계.
