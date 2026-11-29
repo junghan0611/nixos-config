@@ -1,163 +1,65 @@
-# NEXT — 18-openclaw-native (OpenClaw Gateway를 Docker 없이 네이티브로)
+# NEXT — #18 Oracle 호스트에서 OpenClaw 2026.11.12 순정 시작
 
-> 브랜치 레인 핸드오프. 정본은 [#18](https://github.com/junghan0611/nixos-config/issues/18) 본문과 스레드다. 본문과 스레드가 어긋나면 스레드가 이긴다.
-> 이 파일은 머지 전에 지운다. 지속 사실은 ORACLE.md·docs로 옮긴다. main `NEXT.md`(#17 정정, GLG 미커밋)는 이 레인과 별개다.
-> 이 브랜치의 push는 설계 체크포인트다. 운영 승인이 아니다.
+> 운영 방향은 GLG가 정한 새 설치 순서다. [#18](https://github.com/junghan0611/nixos-config/issues/18)의 기존 이관안과 [`9f387799`](https://github.com/junghan0611/nixos-config/commit/9f3877992b48f2d189a4ab82b46bf3ce3d8167a3)는 이전 설계의 기록이다. 첫 검수 뒤 OpenClaw 자체 운영 지침과 변경 이력은 `/home/junghan/.openclaw`의 Git 리포가 맡는다.
 
 # RAIL — 현재 좌표
 
-- [x] **1. R1 격리 리허설** — 같은 11.10 앱·상태 사본, bwrap, 네트워크 없음. 통과(2026-11-29 08:50)
-- [x] **2. R2 준비 1차** — 유닛 초안·preflight·R2-pre·역방향 단일 writer (2026-11-29 19:50, [댓글](https://github.com/junghan0611/nixos-config/issues/18#issuecomment-7254564243))
-- [ ] **3. 전제 복구 + 결정** ← CURRENT: 20:30 Auto-B 실제 결과 확인 → 스킬 경로 복구 창(D10) → D2/5/6/7/11/12/13 결정 반영
-- [ ] **4. 컷오버(R2 본전환)** ← PAUSED: 3 미완료, GLG 창 승인 필요
-- [ ] **5. 안정 관측 → 재부팅 별창 → 퇴역 정리 → 11.12 별건** ← PAUSED: 4 뒤
-
-현재 좌표: 2 완료 → 3 진행(Auto-B 결과 대기) → 4·5 보류
+- [x] **1. 설치 경로 결정** — Oracle 호스트의 Node 24 사용, npm의 `openclaw@2026.11.12`, `junghan`의 실제 HOME, 직접 실행.
+- [x] **2. Docker 종료 → 순정 설치와 첫 커밋** — 기존 컨테이너 정상 종료·보존, 11.12 설치·baseline, 실제 `~/.openclaw`의 첫 로컬 커밋 `5614e99`.
+- [x] **3. 전용 Zero Trust 웹 접속 경계** — 새 Cloudflare Web 연결 확인, 구 Caddy claw vhost와 Serve `/`→18789 퇴역, NixOS 전용 래퍼·임시 sudo 규칙 제거. Android 네이티브 앱은 후속.
+- [ ] **4. 기본 봇 검수 → 두 번째 커밋** ← CURRENT: 내장 GPT+Sign in with ChatGPT 로컬 턴 통과. Web 모델 턴·전환과 파일 수명을 기록하고 Claude를 검수한다. Codex app-server와 Android는 별도 후속.
 
 # NOW
 
-- Current: 네이티브 유닛 초안은 이 브랜치에만 있다. 기본은 비활성이고 main에 머지하지 않았다. 라이브는 18:39에 recreate한 컨테이너(같은 이미지 `67683ca9`, 절대경로 entrypoint override)로 healthy다. 다만 `~/.claude/skills` footgun 때문에 컨테이너 안 PATH 조회와 claude-cli 스킬이 ELOOP 상태다.
-- Next:
-  1. 20:30 Auto-B가 실제로 끝났는지 본다: `docker exec openclaw-gateway node openclaw.mjs cron runs --id e94ed49d-847e-4c1e-b127-c914171d5c5b --limit 3 --sort desc --json` → `runAtIso` 20:30, finished, delivered 여부와 오류(ELOOP·스킬 미로드)를 기록한다.
-  2. GLG가 있는 창에서 스킬 경로를 복구한다(아래 「D10 절차」). 검증이 통과해야 다음으로 간다.
-  3. 결정 D2/5/6/7/11/12/13을 모아 `modules/openclaw-native.nix`에 반영한다 → eval·`systemd-analyze verify`·preflight 재실행.
-- Blocker: 권한(GLG 결정·sudo switch). 환경 블로커는 없다.
-- Read: #18 본문 「현재 좌표」·D 목록, 댓글 R1(…7247710000)·R2 준비 1차(…7254564243), `modules/openclaw-native.nix`, `ORACLE.md` 「`~/.claude/skills` footgun」.
-- Do not touch:
-  - main `NEXT.md`는 스테이징하지도 고치지도 않는다.
-  - `docker compose up`·recreate·prune을 하지 않는다.
-  - 라이브 상태 DB·`openclaw-agent.sqlite`를 직접 쓰지 않는다.
-  - R1/R2 산출물과 cold 백업을 승인 없이 지우지 않는다.
-  - 11.12를 이 컷오버와 섞지 않는다.
+- Current: 21:44:01 KST 기존 Docker Gateway 정상 종료. 새 `~/.openclaw`에 순정 11.12 baseline을 생성했고 문서만 첫 로컬 커밋했다(`5614e99`). 원격 생성·푸시는 하지 않았다.
+- Next: 페어링된 브라우저에서 기본 봇의 내장 GPT 모델 턴과 모델 전환을 검수하고 Claude 및 세션 파일 변화를 기록한다. Gateway secret은 Oracle의 `~/.openclaw/gateway-token`(0600)에서만 직접 확인한다. CLI는 `~/.npm-global/bin/openclaw` 절대경로로 사용한다.
+- Read: [공식 설치 스크립트](https://openclaw.ai/install.sh), [설치 동작](https://docs.openclaw.ai/install/installer), [11.12 baseline setup](https://github.com/openclaw/openclaw/blob/v2026.11.12/docs/cli/setup.md), 운영자가 지정한 비공개 여름 실험 리포의 `AGENTS.md`와 `run-gateway.sh`.
+- Scope: 기본 봇 1개를 로컬 CLI와 Cloudflare 뒤 웹에서 검수한다. 기존 Docker 설정·상태·워크스페이스·봇·핫픽스는 가져오지 않는다. 검수는 `~/.openclaw`에서 진행한다. `~/openclaw`는 기존 Docker 운영 리포다.
 
-# 정지선 — 순서와 각 단계의 검증·승인
+## 2. 설치와 첫 Git 기준점
 
-각 단계는 앞 단계의 검증이 통과하고 GLG가 승인한 뒤에만 연다. "운영"이라고 적힌 단계는 GLG가 있는 창에서만 한다.
+- 2026-11-29 21:44 KST 실측: `docker exec <정확한 ID> /usr/local/bin/node /app/openclaw.mjs cron list --all --json`에서 6개(활성 2), 실행 중 0, 다음 예약 11-30 02:30 KST. `gateway call gateway.suspend.prepare --json`은 `ready`, `activeCount=0`, `blockers=[]`, 남은 TTL은 종료 예산 충족. 같은 셸에서 기존 ID `6559f01861d7`(이미지 `67683ca969f8…`)에 `docker update --restart=no` → `docker stop -t 60` → `exited`, PID/exit 0, OOM 없음과 `ss -H -lnt '( sport = :18789 )'` 빈 결과 확인. 컨테이너·기존 마운트 상태는 보존, 자동 재기동만 끔. 비공개 영수증 `/var/tmp/openclaw-1112-start.D9TnBcQK/`.
+- 복귀점: 승인 시 새 foreground writer 종료·18789 해제를 확인한 뒤에만 보존된 동일 Docker ID를 시작한다. Compose up/recreate 금지. 같은 ID도 entrypoint Doctor를 실행하므로 종료·RPC 확인 뒤 원래 `unless-stopped`를 복원한다. 새 `~/.openclaw`와 기존 `~/openclaw`는 섞지 않는다.
+- 21:44–21:45 KST 실측: 호스트 Node 24.22.3/SQLite 3.53.3/npm 11.19.1에서 정확 npm 설치, CLI `2026.11.12 (d8f98b6)`; 363 패키지, 의존성 3개 lifecycle 미허용 경고만 기록하고 권한 확대하지 않음. 설치 직후 `~/.openclaw` 및 18789 리스너 없음. `setup --baseline` 후에만 실제 HOME 아래 `openclaw.json`과 사본, client credentials SQLite, agent/shared/control SQLite, 기본 workspace와 별도 workspace `.git`이 생겼다. `agents/main/sessions`는 생겼으나 파일 없음. 로컬 목록 `home.before-baseline`, `home.after-baseline.tsv`에서 경계 비교. 루트 Git `5614e99`에는 `.gitignore`, `AGENTS.md`, `BASELINE.md`만 추적한다.
+- 이후 버전 비교도 정지·순정 초기 상태 → 기본값/로딩면 → 인증/실턴/모델 전환 → 파일 수명 관측 순서를 재사용한다. 이번은 11.12만 검증하며, 설치·복원 스킬 제작과 설정 선별 복원은 후속이다.
 
-## A. Auto-B 결과 확인 (읽기 전용)
+- 공식 `install.sh`는 기본값으로 npm의 `latest`를 글로벌 설치한다. Node 버전과 SQLite 능력을 검사해 지원되는 Node가 있으면 재사용하고, 설치 경로 권한에 따라 npm 사용자 prefix와 셸 PATH를 손볼 수 있다. 순정 상태에서 TTY가 있으면 onboarding을 호출한다. 기존 설정을 발견하면 `--no-onboard`를 줘도 Doctor 복구와 로드된 서비스 재시작 분기가 있다.
+- 이 단계의 설치 경로는 직접 npm을 실행해 정확한 버전을 고정하며, 현재 prefix는 `/home/junghan/.npm-global`이다. `npm install -g --allow-scripts=openclaw openclaw@2026.11.12` 후 설치한 CLI 절대경로로 버전을 확인한다. 홈이나 PATH 설정은 기존 값을 사용한다.
+- `~/.openclaw`을 별도 로컬 Git 리포로 시작한다. 11.12의 `openclaw setup --baseline`으로 기본 설정 및 workspace를 만들고, 루트 `AGENTS.md`와 추적 경계를 세운 뒤 첫 커밋을 남긴다. 설정의 민감값은 별도 주입하거나 가린 형태를 기록한다. OAuth, API 키, Gateway 토큰, `.env`, 인증 DB는 Git 밖에서 관리하고 첫 스테이징부터 확인한다.
+- 첫 직접 기동 실측(21:46:51–21:47:10 KST): 실제 HOME·호스트 Node, 운영자 비밀 env 미주입 상태에서 `openclaw gateway --bind loopback --port 18789`. 127.0.0.1/::1 리스너, `/health` 200+`ok`, 직접 TERM 후 exit 0 및 포트 해제. 기동 시 락과 agent WAL/SHM 생성, 종료 뒤 락·WAL/SHM 제거 및 설정 last-good·DB seal 관찰. 세션 파일 변화는 없었다. `home.before-first-gateway.tsv`, `home.first-gateway-healthy.tsv`, `home.after-first-gateway.tsv`에 로컬 비교 자료가 있다.
+- 접속 경계: 첫 종료 뒤 `tailscale serve status`에서 기존 tailnet-only Serve가 `127.0.0.1:18789`를 여전히 가리킴을 확인했다. tailnet 실접속은 미검증. 인증 단계의 장시간 기동은 별도 비-Serve loopback 포트와 검수 클라이언트 경계를 조율한 뒤 진행; 기존 Serve/Caddy 설정은 이 단계에서 바꾸지 않는다.
 
-- 검증: 20:30 run이 finished·delivered인가, 실패했다면 ELOOP·스킬 때문인가.
-- 정지선: 결과를 #18에 기록하고 GLG에게 보고한다. 복구는 별도 창에서 한다.
+## 3. 로그인, 기본 턴, 파일 관찰
 
-## B. D10 스킬 경로 복구 (운영, 별도 창)
+- GLG 순서: **OpenClaw 내장 GPT + Sign in with ChatGPT(SIWC) 첫 턴**을 우선한다. Codex 플러그인/app-server 설치·기동과 개인 Codex HOME 공유는 하지 않고 비교 검증으로 이월한다. Claude도 지원 인증·실제 런타임을 별도로 검수한다.
+- 22:03 KST, 실제 HOME에서 `openclaw models auth login --agent main --provider openai --method siwc`를 비공개 tmux `oracle-openclaw-siwc`에 시작했다. 11.12 태그 문서 [SIWC](https://github.com/openclaw/openclaw/blob/v2026.11.12/docs/providers/openai/setup.md#sign-in-with-chatgpt)와 동일하며 시도별 IPv4 loopback callback은 GLG 브라우저에서 SSH 로컬 전달 후 token sharing 승인한다. 승인 전에는 실제 턴 없음. 네이티브 Gateway·Cloudflare 작업과 분리한다.
+- 첫 SIWC 턴 통과(22:09 KST). GLG 브라우저 승인 뒤 `models auth list --agent main --provider openai --json`으로 **유일 OpenAI OAuth 프로필의 Sign in with ChatGPT 라벨**을 확인했다. 일반 `models list`는 0개였고 `models list --agent main --all --provider openai --refresh --json`에서 10개 및 `openai/gpt-6-astra` 사용 가능 확인. `agents.defaults.models["openai/gpt-6-astra"].agentRuntime.id=openclaw`를 dry-run 뒤 설정하고 `openclaw agent --local --agent main --model openai/gpt-6-astra --session-id <새 ID> --message <도구 없는 검수 문장> --timeout 75 --json` 실행. 완료 metadata는 `agentHarnessId=openclaw`, runner `embedded`, credentialSource `profile`, `openai/gpt-6-astra`, fallback false, 시도·응답 각 1, 도구 0, 7.9초, 정해진 응답 일치. 기존 개인 Codex 홈/플러그인/app-server는 변경·기동하지 않았다.
+- 첫 턴 `sessionFile` 값은 파일이 아닌 `agent:main:explicit:…` 논리 키였다. `agents/main/sessions/`에 새 일반 파일 없음. agent SQLite 및 seal 변경, agent WAL/SHM 생성, shared SQLite WAL/SHM 제거. 인증/목록/실턴마다 메타데이터 비교; `home.before-siwc.tsv`, `home.after-siwc.tsv`, `home.before-first-siwc-turn.tsv`, `home.after-first-siwc-turn.tsv`는 비공개 영수증 디렉터리에 둔다. 응답 원문/토큰/로그인 링크는 Git에 넣지 않는다. 이 로컬 턴은 공개 Web·Android 접속 성공을 뜻하지 않는다.
+- 순정 11.12의 기본값과 초기화가 실제로 쓴 설정, 로그인/전환으로 달라진 설정을 구분해 나열한다. 번들 플러그인·스킬 전체 목록과 활성·로드·사용 가능 상태를 함께 기록한다. 호스트에 이미 있는 CLI와 로컬 스킬이 자동 탐지되면 그 출처를 표시한다.
+- 오프라인 기준점(21:48 KST): `plugins list --json`은 전부 bundled 79(loaded 48 / disabled 31, diagnostics 0), `skills list --json`은 58(eligible 27; bundled 출처 52 / custodian 4 / extra 2). `browser-automation`, `canvas` 두 extra는 순정 패키지 확장으로 연결된 링크로 이 CLI 조회 중 생성됐다. 별도 로컬/외부 스킬을 연결한 것이 아니다. 같은 조회에서 shared SQLite의 WAL/SHM 파일이 다시 나타났으므로 ‘목록 조회’도 파일 관찰 단계로 분리한다. 현 오프라인 registry에 `openai`·`anthropic`은 loaded, `codex` 행은 없음(설정 이름 존재만으로 runtime 사용 가능 판정 금지). 원본 목록과 전후 인벤토리는 비공개 영수증 디렉터리의 `plugins-baseline.json`, `skills-baseline.json`, `home.before-catalog.tsv`, `home.after-catalog.tsv`.
+- 초기화 전, 첫 기동 전후, 로그인·모델 전환·턴 직후, 종료 후의 파일 목록을 비교한다. 세션마다 상대경로, 생성·변경·삭제, 크기와 관련 턴을 남긴다. 무시되는 파일도 관찰 목록에 포함하고, 비밀이나 대화 원문을 담은 파일은 본문 대신 로컬 목록에 남긴다. 기본 검수 결과와 추적할 설정 변경을 두 번째 커밋에 기록한다.
+- 새 리포의 루트 `AGENTS.md`에서 직접 실행·정지, 설정 변경 검토, 파일 관찰, Git 커밋 경계를 관리한다. 여름 리포에서는 운영 지침 구조와 직접 실행 사례를 참고한다.
 
-원인(실측 2026-11-29):
-- 호스트 `~/.claude/skills`가 agent-config/skills를 가리키는 심볼릭 하나다.
-- compose의 중첩 bind `config/claude-skills → /home/node/.claude/skills`가 그 심볼릭을 따라가, claude-skills를 거울 경로 `/home/junghan/repos/gh/agent-config/skills` 위에 마운트한다.
-- claude-skills 항목들은 그 거울 경로를 가리키는 절대 심볼릭이라, 마운트 뒤 각 항목이 자기 자신을 가리킨다(ELOOP).
-- PATH 맨 앞 skill 디렉터리들이 이 경로를 지나므로 glibc execvp식 조회(`env node`, node spawn)가 실패한다.
-- systemd도 똑같이 해석한다(사용자 유닛으로 실측).
+## 기본 검수 뒤
 
-절차 초안:
-1. 유휴 게이트: 활성 봇 턴이 없고 예약 job이 가깝지 않은지 확인한다(`openclaw-update` 스킬 점검 스크립트 참조).
-2. `~/.claude/skills.new`를 실 디렉터리로 만들고, `agent-config/skills/*`마다 per-skill 심볼릭을 건다. 개수가 지금 링크 대상과 같은지(50) 확인한다.
-3. `mv -T ~/.claude/skills.new ~/.claude/skills`로 원자 교체한다(rename이 심볼릭을 대체). 되돌리기는 `ln -sfn` 원복이다.
-4. `docker restart openclaw-gateway`(recreate 아님). entrypoint가 `doctor --fix`를 다시 돌린다.
-5. 검증:
-   - Doctor가 끝나고 healthy·RPC ok인가
-   - 컨테이너 안에서 `ls -L /home/junghan/repos/gh/agent-config/skills/bibcli`가 되는가
-   - `env node --version`이 되는가
-   - `/home/node/.claude/skills/*/SKILL.md` 34/34를 읽을 수 있는가
-   - 호스트 Claude Code의 스킬 목록이 그대로인가
+- 두 번째 로컬 커밋 뒤 비밀·인증 DB·대화 원문 추적 여부를 확인하고, `~/.openclaw` 운영 리포의 개인 GitHub private 원격 `openclaw.junghanacs.com`을 연결한다.
+- OpenClaw 내장 스킬을 먼저 사용하고, 필요한 ClawHub 스킬과 개인 스킬은 하나씩 추가해 검수한다. Codex app-server 비교와 Android 앱은 독립 후속이다. Telegram은 필요할 때 한 세션을 연결하는 옵션으로 둔다.
+- 직접 실행 검수 뒤 Gateway와 전용 Cloudflare connector의 부팅·재시작 방식을 결정한다. 버전마다 순정 설치와 같은 검수를 반복할 수 있도록 절차를 운영 리포에 옮기고, 선별 복원을 설치·복원 스킬의 후속으로 둔다.
+- #18을 main에 반영할 때 이전 동등 이관용 Nix 유닛 초안과 Oracle 운영 문서의 구 접속 경로를 정리한다. 기존 Docker 보존본은 복귀 필요성과 정리 범위를 따로 판단한다.
 
-관찰만(행동 없음): claude-skills에 `.trash/`·`synced/`가 18:41에 새로 생겼다(라이브 컨테이너가 쓴 것으로 보임).
+## 우선 접속 경계 — Cloudflare Zero Trust
 
-## C. 결정 반영 (코드, 이 브랜치)
+- 2026-11-29 22:00 KST 전후 적용: GLG 승인 exact 이메일 1개 + **168h**. scoped CLI 정확 dry-run → 전용 Access 앱 `OpenClaw Oracle`과 전용 `allow` 정책을 먼저 적용·재조회(`168h`, 정책은 앱 상속, 단일 exact email, 지정 IdP). 계정 전역 설정은 변경하지 않았다. 발급된 실제 브라우저 토큰의 TTL은 로그인 검수 시 확인할 항목이다.
+- 이후 전용 local-managed `oracle-openclaw`를 생성했다. connector의 `~/.cloudflared/oracle-openclaw.yml`·자격 파일은 0600, 유일 ingress는 승인 host → `127.0.0.1:18790`이며 Access JWT team/AUD 검증 필수 및 나머지 404, `cloudflared tunnel ingress validate` 통과. 전용 tmux `oracle-openclaw-connector`에서 edge 등록 4개 확인 후 proxied CNAME 적용·재조회. 계정/정책/cred 및 HTTP 원본 영수증은 비공개 `/var/tmp/oc-cf-preview.1sZwdefc/`.
+- 최초 로컬 리졸버는 이전 NXDOMAIN을 반환했으나 공용 1.1.1.1/8.8.8.8은 새 edge A 응답. origin 정지 중에도 공용 edge의 HTTPS `/`·`/health`와 WSS Upgrade는 Access 로그인 302였다.
+- 22:16 KST Web 복구: 기존 Access/Tunnel을 그대로 둔 채 11.12 tagged [Cloudflare 가이드](https://github.com/openclaw/openclaw/blob/v2026.11.12/docs/gateway/cloudflare-access.md)를 보고 `gateway.bind=loopback`, `port=18790`, 정확한 `publicOrigin`, `trustedProxies=[127.0.0.1/32]`, `auth.mode=token`만 batch dry-run 후 반영. `publicOrigin`을 Control UI 기본 origin으로 쓴다. 가이드의 헤더 기반 trusted-proxy auth나 Access bypass는 사용하지 않는다. 비공개 변경 전 config와 batch 영수증은 `/var/tmp/openclaw-1112-start.D9TnBcQK/`에 있다.
+- `~/.openclaw/run-web-gateway.sh`(0700, Git 제외)는 토큰 파일(0600)을 읽어 프로세스 env로만 전달한다. `tmux attach -t oracle-openclaw-gateway`의 foreground PID가 18790을 loopback에서만 리슨, 로컬 `/health` 200 및 token RPC `health.ok`. 18789 비리스닝, 구 Docker stop/no, connector tmux 살아 있음. origin 기동 뒤에도 비로그인 root/health/WS 3개 모두 Access 로그인 302, Oracle 로컬 resolver는 여전히 미해석이고 공용 DNS 별도로 정상. GLG 휴대폰 브라우저의 Access→Web Control UI 실제 연결 성공을 직접 보고받았다. Android 네이티브 앱이나 발급 토큰 TTL은 미검증. 기존 Serve/Caddy는 인계 시점에 그대로.
 
-| D | 내용 | 현 제안 |
-|---|---|---|
-| D2 | 권한 모델. 네이티브는 호스트 loopback 전용 서비스 8개(브라우저 디버그 포트·동기화 GUI·RDP·터널 metrics·docker 서비스 둘 등)에 새로 닿는다 | 운영자 계정 + 하드닝. loopback은 수용 또는 전용 수신 주소 + `IPAddressDeny=localhost` |
-| D5 | node·도구 | 시스템 `nodejs_24`(24.22.3 / SQLite 3.53.3) + `restartIfChanged=false`. claude 2.1.332(이미지 2.1.322) 단일화 여부. yt-dlp·jsonschema는 같은 버전 |
-| D6 | 공개면 | Tailscale Serve용 `trustedProxies`에 `127.0.0.1/32` 추가(필수, 추가만이라 컨테이너에 무해). `claw.*`는 유지(bind lan + Caddy 출처만 여는 방화벽 + Caddy 업스트림 변경·reload) 또는 은퇴(bind loopback) |
-| D7 | entwurf 책상 | host→책상 shim의 `docker exec`(`users/junghan/modules/openclaw-entwurf.nix:21`)를 직접 CLI로, 책상→host SSH `from="172.26.0.2"`(`machines/oracle.nix:70`)를 로컬 래퍼로 바꾼다. 컷오버 switch에 함께 묶인다 |
-| D10 | 스킬 경로 복구 | 위 B. 네이티브 preflight도 이게 풀려야 기동한다 |
-| D11 | compose `.env`의 `$VAR` 참조 3줄 | literal로 바꾼다(compose 결과가 같아 config-hash 불변 확인). systemd `EnvironmentFile`은 펼치지 않는다(25키 해시 비교 실측) |
-| D12 | 앱 영구 위치 | nix store 경로(sudo 불필요, 시스템이 GC root) / `/var/lib/openclaw-native/app-2026.11.10`(sudo 1회). `/var/tmp`는 `Q /var/tmp 30d`라 쓸 수 없다 |
-| D13 | 18:39 compose override | 파일로 고정할지(openclaw-config). 지금은 GLG 명령에만 있다 |
-
-- 반영 뒤 검증: off일 때 유닛 0개 / on일 때 빌드 + `systemd-analyze verify` / preflight 재실행 / 필요하면 R2-pre 재실행(`~/openclaw/backups/native-rehearsal-20261129/bin/r2pre-launch.sh`, cron 끔).
-- `native.env`(0600, 비공개)에 GOG_ACCOUNT를 넣는다. compose `environment:`에만 있고 `.env`에는 없다.
-
-## D. 컷오버 (운영, GLG 창 승인)
-
-전제: B 통과, C의 결정이 반영된 커밋, 앱이 영구 위치에 있음, `native.env` 존재, `trustedProxies`에 `127.0.0.1/32` 추가. 창은 예약 job과 거리가 있어야 한다. 정지 구간이 예약 시각을 넘으면 네이티브가 기동 직후 catch-up을 돌린다(R2-pre 실측). switch·dockerd 재시작과도 겹치지 않는다(`live-restore=false`).
-
-1. 유휴 게이트(`gateway.suspend.prepare` 또는 실제 턴 0 확인).
-2. `docker update --restart no openclaw-gateway` → `docker stop openclaw-gateway`. 정상 정지를 확인한다.
-3. owner lease 0행을 확인한다. 남아 있으면 `openclaw gateway recover-lock --json` → `--confirm <fingerprint>`.
-4. cold 백업 v40/v42를 새로 뜬다. 기존 cold B는 11.8 스키마 전용이다(Sol). 정지 상태 사본 + `quick_check`.
-5. `services.openclawNative.enable = true`로 `sudo nixos-rebuild switch`. 유닛이 `wantedBy`로 기동한다. preflight가 footgun·앱·컨테이너 상태를 확인한다. 거부되면 StartLimit 3회/600초에서 멈춘다.
-6. 검증:
-   - health·RPC
-   - Telegram 계정 connected
-   - cron 6개 id·다음 실행시각
-   - memory meta(bge-m3 1024d)
-   - 상태 심볼릭 3개가 `/app`을 가리키는지
-   - ELOOP 없음
-   - 책상 왕복(D7)
-   - Tailscale Serve UI·Android 노드
-   - `claw.*`(D6)
-7. 정지선: 봇의 자연 실행(깨움 1–2주기, Auto-B 포함)을 관측한다. 이전 맥락을 회상하고 자기 기록을 이어 쓰는지 본다(#18 수용 기준 댓글). UI·RPC 정상만으로 성공을 선언하지 않는다.
-
-복귀(실패 시):
-1. `systemctl stop openclaw-gateway` + 유닛 비활성(switch revert 또는 mask).
-2. `docker update --restart unless-stopped` → `docker start openclaw-gateway`. recreate하지 않는다.
-3. entrypoint Doctor 종료와 RPC ok를 확인한다. 기존 ID로 `docker start`해도 Doctor `--fix`가 돈다. marker는 capture만 건너뛴다.
-4. 스키마가 바뀌었으면 4의 cold 백업으로 돌아간다.
-5. 컨테이너를 잃었으면 recreate에 18:39 override 조건(절대경로 tini entrypoint, init true)이 필요하다. plain compose up은 해시가 달라 금지다(D13).
-
-## E. 이후 (각각 별도 창)
-
-- 재부팅 별창: 네이티브가 안정된 뒤 `oracle-reboot` 스킬로 한다. 검증: 네이티브 자동 기동, 컨테이너 정지 유지(restart no), Tailscale Serve, emacs 소켓(없어도 기동하는 `-` bind).
-- 퇴역 정리(D8): 안정 관측 뒤 집합 승인으로만 한다. 후보(`/` 기준):
-  - OpenClaw 이미지 11.10·11.8 + base, 약 6.1G
-  - 컨테이너 쓰기층(Doctor capture 337M 포함)
-  - cold 백업(11.10 컷오버분 1.2G, 11.3 빈 디렉터리)
-  - R1/R2 산출물 `/var/tmp/openclaw-native/`: 앱 1.5G, 상태 사본 1.8G(비밀 포함, 우선 후보), r2root·r2-fake-claude·r2pre-out
-  - nix store 리허설 경로
-  - `/home` 회수는 0이다. 상태는 원래 `/home`에 있다.
-- 11.12(D9): 네이티브 11.10이 안정된 뒤 따로 한다. 릴리즈 노트·계보·스키마·핫픽스 v6 적용성·복귀점을 검증한다. 컷오버·재부팅과 한 창에 묶지 않는다.
-
-# Docker 의존 지도 — 컷오버가 끊는 것
-
-- 설정
-  - `openclaw.json`의 `gateway.bind=lan`. 유닛은 `--bind`로 덮는다.
-  - `trustedProxies`가 브리지 대역 + 브리지 게이트웨이 /32다(D6).
-  - `controlUi.allowedOrigins`에 `claw.*`가 있다.
-  - compose `ZOTERO_TRANSLATION_SERVER`가 브리지 주소다. 유닛은 `127.0.0.1:1969`로 바꾼다.
-  - `/etc/gitconfig` bind는 유닛에서 `GIT_CONFIG_SYSTEM`으로 대체한다.
-  - `.env` `$VAR` 확장(D11), GOG_ACCOUNT(`native.env`).
-- 공개면
-  - Tailscale Serve → `127.0.0.1:18789`. 대상은 그대로지만 출처가 loopback이 된다.
-  - Caddy `claw.*` → docker DNS `openclaw-gateway:18789`(D6).
-  - 호스트 방화벽 컨테이너 /32 → 1969는 전환 뒤 불필요하다.
-- 책상: shim `docker exec`, SSH `from=` 컨테이너 /32(D7).
-- 도구(이미지 `/usr/local/bin`)
-  - claude 2.1.322
-  - `summarize-bot` 래퍼 → 유닛 compat bin
-  - yt-dlp·jsonschema → 호스트(같은 버전)
-  - `bb`·emacs-nox store bind → 호스트
-  - `openclaw`·`fdfind`·`nodejs` 별칭 → compat bin
-  - 호스트에 없는 것: pip·yarn(봇 사용 여부 미확인)
-- 경로
-  - compose volumes 목적지 1:1(HOME=`/home/node`, `/home/junghan/...` 거울 포함, `/run/user/1000/emacs → /run/emacs`)
-  - 앱은 `/app`(상태 심볼릭 3개가 가리킴)
-  - compose의 `self-tracking-data` 자기 bind는 상위 bind가 덮어 생략한다
-  - 컨테이너 쓰기층에만 있던 `.claude.json`·`.cache/openclaw`·`.local/state/gh`는 tmpfs다(recreate와 동등)
-
-# 단일 writer·복귀점·Doctor — 실측 요약
-
-- 정방향(R1): 컨테이너가 잡은 lease가 따라온 사본에서 네이티브가 95초 대기 뒤 자동 회수를 거부했다. `recover-lock` 확인 → `--confirm`으로 회수했다.
-- 역방향(R2-pre): 네이티브가 잡은 사본에 임시 컨테이너(`--rm`, 네트워크 없음)를 붙였다. entrypoint Doctor가 95초 뒤 "cannot verify Gateway ownership"으로 rc=1 종료했고 네이티브는 계속 정상이었다. restart 정책이 `no`가 아니면 이것이 재시작 루프가 된다.
-- preflight 단일 writer 판정: 가짜 docker로 7개 상태를 시험했다(없음/실행/재시작/정지+unless-stopped/정지+no/daemon 불통/inspect 실패). 기대대로였다.
-- 부팅 순서: 유닛 `After=docker.service`, preflight가 판정한다. 실제 재부팅 관측은 E에서 한다.
-- Doctor: 컨테이너 entrypoint는 매 기동마다 `doctor --fix --non-interactive`를 돌린다(`docker-entrypoint.mjs` 71–140). 네이티브 유닛은 돌리지 않는다(고정 11.10 바이트, upstream 네이티브 관례).
-
-# RECENT
-
-- [2026-11-29 19:50] R2 준비 1차.
-  - 유닛 초안(이 브랜치): off일 때 유닛 0개, on일 때 빌드·verify 통과.
-  - R2-pre 2차(사본, 네트워크 없음, cron 끔, 빈 루트 + footgun 고친 형태 흉내): health 23초, 종료 36초, 깨움 경로 6개 존재, 도구 30개 해석, 비밀·소켓·sudo 차단.
-  - `.env`는 실제 유닛 형태에서 두 별칭 모두 차단을 따로 실측했다.
-- [2026-11-29 18:39] GLG: Oracle switch(rc 4, 새 세대 활성, node 24.22.3 / SQLite 3.53.3). 직후 컨테이너 ELOOP가 나서 절대경로 entrypoint override로 recreate했고 healthy다.
-- [2026-11-29 08:50] R1 통과. 산출물은 `/var/tmp/openclaw-native/`에, 비공개 영수증은 `~/openclaw/backups/native-rehearsal-20261129/`에 있다.
+- 읽기(21:52–21:54 KST): exact `openclaw.junghanacs.com` DNS 및 zone apex wildcard DNS 없음, 일치 Access 앱 및 별도 hostname route 없음. 기존 self-hosted Access 앱 3개, 계정 IdP 1개; 운영 앱 기존 정책은 명시 이메일 allow. piharness의 service-token 정책은 별도 선례이며 이 호스트에 복제하지 않는다. 로컬 관리 터널 aions/RDP/sorge를 재사용·변경하지 않는 전용 `oracle-openclaw` 안. `18789`, `18790` 모두 미리스닝, OpenClaw용 Serve 루트 `/`는 `127.0.0.1:18789`에만 매핑.
+- 1) 앱 `OpenClaw Oracle` (`self_hosted`, 정확한 호스트 전체 경로, 계정의 기존 IdP, 승인 168h)과 전용 `allow` 승인 identity만(기본 거부, bypass·everyone·service-token 없음). 앱과 정책을 다시 읽어 일치할 때만 다음 단계.
+- 2) 전용 로컬관리 Tunnel, 이 호스트의 `http://127.0.0.1:18790` 한 항목 + `http_status:404` 기본. Connector의 Access JWT 검증(`originRequest.access.required`, 계정 team 및 해당 앱 AUD)을 사용하고 자격 파일은 Git 밖 0600. 실제 connector credential 발급·전달 경로와 수명은 승인 창에서 지정한다. `cloudflared tunnel ingress validate`는 예시 config 통과. 기존 터널 설정은 건드리지 않는다.
+- 3) `openclaw.junghanacs.com`의 proxied CNAME → 전용 tunnel UUID `cfargotunnel.com` (auto TTL). Access 앱, 전용 정책, 로컬관리 tunnel, DNS의 CLI `--dry-run`은 요청 형태만 확인. 테스트 identity/ID/secret은 preview 자리표시자이며 실제 권한·실행 승인 증거가 아니다. 비공개 preview 디렉터리 `/var/tmp/oc-cf-preview.1sZwdefc/`.
+- 4) **Gateway 기동 전** 쿠키/토큰 없는 HTTPS·WSS가 origin에 닿지 않는지 검증(Access 로그인 redirect 또는 거부, 101/앱 응답 아님). 이후 `--bind loopback --port 18790`, Gateway token·device pairing 유지. 필요한 정확한 `https://openclaw.junghanacs.com` Control UI origin 및 좁은 loopback trusted proxy만 검토하며 trusted-proxy auth 전환/와일드카드 금지. Web: Access → Gateway 인증 → WS/기본 턴. Android: 설치 앱에서 Access 통과와 TLS/WSS + pairing/실턴/재연결을 따로 검수. Tagged Android 문서는 WSS와 Gateway 인증을 설명하지만 Access 상호운용을 보증하지 않는다. Access 로그인 처리 불가면 Android 단계 보류, 공개·우회 금지.
+- 5) GLG Web 양성 확인 후 구 Caddy `claw.junghanacs.com` 블록만 제거. 22:25 KST `caddy validate` 및 동일 inode mount에서 `caddy reload`; 기존 Caddy PID/start/restart count 동일, live admin JSON에서 구 host/18789 upstream 없음. 기존 claw 302→TLS/HTTP 미응답(000), 인접 9개 점검은 전후 동일. 새 18790 health와 Access root/WSS 302도 유지. 복귀 전 config 및 active JSON·before/after HTTP는 `/var/tmp/openclaw-retire-old.9AhFAWfR/`에 보존; 복귀 승인 시 원래 Caddyfile 내용과 live config를 검증 후 reload.
+- 6) Serve의 기존 HTTPS 443 `/` → `http://127.0.0.1:18789` 단독 매핑은 system-84에서 남았다. 22:39 KST에 GLG가 지정한 한 명령만 허용하는 임시 `NOPASSWD` 후보(`1amsagy…`)를 활성화해 대상 확인 뒤 `tailscale serve --https=443 --set-path=/ off`를 실행했다. 같은 권한에서 `serve reset`이 허용되지 않는 것도 확인했다. 기존 `yhr4z9wp…` 구성으로 다시 전환해 system-86을 활성화했고, 임시 규칙을 소스에서도 제거했다. `serve status --json`은 `{}`, tailnet Running/Online, Gateway·connector·tailscaled·Docker·sshd PID 동일, 18790 health 200 및 Cloudflare 미인증 Access 302를 확인했다. 복귀가 필요하면 승인 후 해당 매핑 한 건을 재등록한다.
+- 7) GLG 지시로 22:34 KST 검증된 `yhr4z9wp…`를 `nixos-rebuild switch --store-path … --no-reexec`로 적용했다(rc 0, system-84, 직전 system-83). 활성 세대에서 `tailscale-openclaw-node`와 sudoers 항목이 사라졌다. tailscaled·Docker·sshd와 Gateway·connector tmux PID는 동일했고, tailnet Online, 18790 health 200, Cloudflare 미인증 Access 302를 확인했다. 전환 중 D-Bus를 reload했고 polkit·accounts-daemon을 재시작했다.
