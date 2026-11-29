@@ -77,6 +77,7 @@ in
     ./shared.nix
     # Import the existing hardware configuration
     ../hosts/oracle/hardware-configuration.nix
+    ../modules/openclaw-native.nix
     # Oracle-specific disk configuration (초기 설치용 - 부팅 시에는 hardware-configuration.nix 사용)
     # ../hosts/oracle/disk-config.nix
   ];
