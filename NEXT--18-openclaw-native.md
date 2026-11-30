@@ -8,12 +8,12 @@
 - [x] **2. Docker 종료 → 순정 설치와 첫 커밋** — 기존 컨테이너 정상 종료·보존, 11.12 설치·baseline, 실제 `~/.openclaw`의 첫 로컬 커밋 `5614e99`.
 - [x] **3. 전용 Zero Trust 웹 접속 경계** — 새 Cloudflare Web 연결 확인, 구 Caddy claw vhost와 Serve `/`→18789 퇴역, NixOS 전용 래퍼·임시 sudo 규칙 제거. Android 네이티브 앱은 후속.
 - [x] **4. 기본 봇 검수와 운영 리포** — GPT·Claude 웹 턴과 모델 전환 확인. 별도 private 운영 리포와 메뉴형 `run.sh` 마련.
-- [ ] **5. 하룻밤 관찰 후 설정** ← CURRENT: Gateway와 커넥터는 현재 구성으로 실행한다. 다음 세션에서 자동화의 모델 계정과 알림 경로를 검토한다.
+- [ ] **5. OpenClaw 운영 이관** ← CURRENT: private 운영 리포에서 직접 검수한다. nixos-config의 기존 자산을 참고해 필요한 절차를 넘기고, 완료 확인 뒤 기존 OpenClaw 항목을 정리한다.
 
 # NOW
 
 - Current: OpenClaw 11.12는 `~/.openclaw/run.sh`로 직접 실행 중이다. Cloudflare Web에서 GPT 6.1 Terra와 Claude Opus 5.5 전환·응답을 확인했다. 기존 Docker는 정지 상태로 보존 중이다. OpenClaw 운영 기록과 메뉴는 별도 private 리포가 맡는다.
-- Next: 하룻밤 관찰 뒤 Gateway·커넥터와 세션 파일 변화를 확인한다. 자동화 한 건의 모델 실행 계정과 DM 전달 설정을 각각 검토한다. 부팅·재시작 방식, 스킬 추가와 Codex app-server·Android 검수는 그 뒤에 진행한다.
+- Next: 운영코디가 새 OpenClaw pi-durable 코디와 이관을 맞춘다. 새 리포에서 웹·Gateway·설정 이력과 남은 운영 검수를 이어가고, 구 자산 중 필요한 절차와 호스트 의존성을 대조한다.
 - Read: [공식 설치 스크립트](https://openclaw.ai/install.sh), [설치 동작](https://docs.openclaw.ai/install/installer), [11.12 baseline setup](https://github.com/openclaw/openclaw/blob/v2026.11.12/docs/cli/setup.md), 운영자가 지정한 비공개 여름 실험 리포의 `AGENTS.md`와 `run-gateway.sh`.
 - Scope: 기본 봇 1개를 로컬 CLI와 Cloudflare 뒤 웹에서 검수한다. 기존 Docker 설정·상태·워크스페이스·봇·핫픽스는 가져오지 않는다. 검수는 `~/.openclaw`에서 진행한다. `~/openclaw`는 기존 Docker 운영 리포다.
 
@@ -46,7 +46,8 @@
 - `~/.openclaw` 운영 리포의 개인 GitHub private 원격 `openclaw.junghanacs.com`을 연결했다. Git은 운영 문서·메뉴만 추적한다. 모델 전환 행은 운영 리포의 `VALIDATION.md`에 기록한다.
 - OpenClaw 내장 스킬을 먼저 사용하고, 필요한 ClawHub 스킬과 개인 스킬은 하나씩 추가해 검수한다. Codex app-server 비교와 Android 앱은 독립 후속이다. Telegram은 필요할 때 한 세션을 연결하는 옵션으로 둔다.
 - 직접 실행 검수 뒤 Gateway와 전용 Cloudflare connector의 부팅·재시작 방식을 결정한다. 버전마다 순정 설치와 같은 검수를 반복할 수 있도록 절차를 운영 리포에 옮기고, 선별 복원을 설치·복원 스킬의 후속으로 둔다.
-- #18을 main에 반영할 때 이전 동등 이관용 Nix 유닛 초안과 Oracle 운영 문서의 구 접속 경로를 정리한다. 기존 Docker 보존본은 복귀 필요성과 정리 범위를 따로 판단한다.
+- 이관 완료를 확인할 때까지 기존 OpenClaw 문서·설정·스크립트·Docker 보존본을 유지한다. 새 운영 리포의 `AGENTS.md`에는 고정 커밋의 참고 링크를 둔다.
+- 이관 완료 판단은 새 리포에서 웹·Gateway·설정 추적·복귀 절차를 운영할 수 있고 기존 자산에 남은 사용처를 파악했는지에 둔다. 완료 확인 뒤 nixos-config에 남은 OpenClaw 문서·기록, Docker 참조본, 구 `run.sh` 항목, 미사용 Nix 유닛·Entwurf 및 방화벽 전용 설정을 대상으로 정리한다. 실제 호스트 의존성과 복귀용 Docker 데이터는 적용 또는 폐기 전에 대조한다.
 
 ## 우선 접속 경계 — Cloudflare Zero Trust
 

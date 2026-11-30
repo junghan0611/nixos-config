@@ -14,8 +14,8 @@ This is not generic NixOS documentation. It is the handbook for the operator (hu
 
 | 작업 맥락 | 펼칠 문서 |
 |---|---|
-| **`oracle` 디바이스 또는 OpenClaw 관련 작업** | [ORACLE.md](ORACLE.md) — ownership, 봇 model routing, env/secret, 업그레이드/restart, skills, 함정 |
-| **OpenClaw 현재 버전·봇·모델이 무엇인가** | [ORACLE.md](ORACLE.md) Model routing 절의 **`LIVE` 줄(버전) + 봇 표(모델) 한 곳만** 현재값이다. 다른 문서의 숫자는 그 시점 기록. 바꾸면 같은 세션에서 그 두 곳을 갱신한다 |
+| **`oracle` 호스트 작업** | [ORACLE.md](ORACLE.md) — 호스트 운영과 이전 Docker OpenClaw 운영 참고 |
+| **새 OpenClaw 런타임의 설정·버전·봇·모델** | Oracle의 `/home/junghan/.openclaw/AGENTS.md`부터 읽는다. [#18](https://github.com/junghan0611/nixos-config/issues/18) 이관 중이며, 이 리포의 OpenClaw 문서와 `ORACLE.md`의 Docker `LIVE` 절은 이전 배포 참고다. |
 | **Oracle 분기 유지보수·정리·재부팅** | **`oracle-reboot` 스킬** — 승인·유휴 게이트·재접속 복구의 정본. [진입 안내](docs/oracle-maintenance.md), `run.sh d)` 사전 수집 |
 | **`cyborg` 설치·하드웨어 준비** | [CYBORG.md](CYBORG.md) — 인수 전 초안과 설치 절차 |
 | **`thinkpad` 로컬 AI (Ollama)** | [THINKPAD.md](THINKPAD.md) |
@@ -34,7 +34,7 @@ This is not generic NixOS documentation. It is the handbook for the operator (hu
 
 > **핵심 분리 원칙**: nixos-config에서 `oracle`이 아니면 OpenClaw를 볼 필요가 없다. oracle/openclaw 작업이 아니라면 ORACLE.md를 열지 마라 — 이 문서만으로 충분하다.
 >
-> **형제 cwd 원칙**: `~/openclaw`은 라이브 runtime이라 형제를 열지 않는다; OpenClaw 담당 형제도 반드시 이 `nixos-config` 리포에서 열고 runtime은 필요한 범위만 read-only로 본다.
+> **형제 cwd 원칙**: 새 OpenClaw 운영 담당은 Oracle의 `~/.openclaw`에서 시작한다. `~/openclaw`는 기존 Docker 운영 리포다. nixos-config의 기존 OpenClaw 명령과 자산은 이관 중 참고 및 복귀에 사용한다.
 
 ---
 
