@@ -241,6 +241,7 @@ in
     killall
     xclip
     git
+    github-runner  # Package only; runner registration and services are opt-in per host.
     vim
     wget
     curl

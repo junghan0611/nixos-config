@@ -14,6 +14,9 @@
   services.openssh.settings.KbdInteractiveAuthentication = lib.mkForce false;
   boot.initrd.systemd.enable = true;
   boot.kernelParams = [ "nls=utf8" ];
+
+  # Headroom for CUDA builds on the 16 GB model; keep build parallelism limited.
+  swapDevices = [ { device = "/var/lib/swapfile"; size = 32768; } ];
   hardware.enableRedistributableFirmware = true;
   hardware.cpu.intel.updateMicrocode = true;
   hardware.bluetooth.enable = true;

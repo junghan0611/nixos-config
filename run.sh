@@ -92,6 +92,9 @@ show_menu() {
     echo "    4) Test (재부팅 없이 테스트, 롤백 가능)"
     echo "    5) Switch (영구 적용)"
     echo "    6) Boot (다음 부팅 시 적용)"
+    if [[ "$DEVICE" == "cyborg" ]]; then
+        echo "       Cyborg: 4/5/6 기본 1 job × 4 cores · 4f/5f/6f 빠른 빌드 1 job × 8 cores"
+    fi
     echo ""
     echo -e "  ${YELLOW}Info${NC}"
     echo "    7) Flake show (구성 확인)"
@@ -150,11 +153,18 @@ execute_cmd() {
 
 # CUDA Ollama can exhaust Cyborg's RAM when a single derivation uses all cores.
 rebuild_device() {
-    local action="$1"
-    local limits=""
+    local action="$1" choice="$2"
+    local limits="" cores=4
+    if [[ "$choice" == *f ]]; then
+        if [[ "$DEVICE" != "cyborg" ]]; then
+            error "빠른 빌드 옵션은 Cyborg 전용입니다."
+            return 1
+        fi
+        cores=8
+    fi
     if [[ "$DEVICE" == "cyborg" ]]; then
-        limits=" --max-jobs 1 --cores 4"
-        info "Cyborg 빌드 제한: 패키지 1개, 패키지당 코어 4개 (CUDA 빌드 OOM 방지 목적)"
+        limits=" --max-jobs 1 --cores ${cores}"
+        info "Cyborg 빌드 제한: 패키지 1개, 패키지당 코어 ${cores}개"
     fi
     execute_cmd "sudo nixos-rebuild ${action} --flake .#${DEVICE}${limits}"
 }
@@ -181,20 +191,20 @@ main() {
             3)
                 execute_cmd "nix flake lock --update-input home-manager"
                 ;;
-            4)
-                rebuild_device test
+            4|4f)
+                rebuild_device test "$choice"
                 ;;
-            5)
+            5|5f)
                 warn "영구 적용됩니다. 계속하시겠습니까? (y/N)"
                 read -p "> " confirm
                 if [[ "$confirm" =~ ^[Yy]$ ]]; then
-                    rebuild_device switch
+                    rebuild_device switch "$choice"
                 else
                     info "취소되었습니다."
                 fi
                 ;;
-            6)
-                rebuild_device boot
+            6|6f)
+                rebuild_device boot "$choice"
                 ;;
             7)
                 execute_cmd "nix flake show"
