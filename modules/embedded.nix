@@ -6,6 +6,7 @@ in {
   environment.systemPackages = with pkgs; [
     stlink
     openocd
+    esptool
     libusb1
     # Prefer this interpreter over the plain Python in machines/shared.nix.
     (lib.hiPrio (python3.withPackages (ps: with ps;
