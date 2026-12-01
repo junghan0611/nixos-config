@@ -2,6 +2,11 @@
 
 let
   daq = currentSystemName == "laptop";
+  bindS3Uart = pkgs.writeShellScript "bind-s3-uart" ''
+    set -eu
+    ${pkgs.kmod}/bin/modprobe cp210x
+    printf '%s\n' '11ca 0205' > /sys/bus/usb-serial/drivers/cp210x/new_id
+  '';
 in {
   environment.systemPackages = with pkgs; [
     stlink
@@ -19,6 +24,10 @@ in {
   services.udev.packages = [
     (pkgs.writeTextDir "lib/udev/rules.d/70-embedded-stlink.rules" ''
       SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0483", ATTR{idProduct}=="3748", TAG+="uaccess"
+    '')
+    (pkgs.writeTextDir "lib/udev/rules.d/70-embedded-s3-uart.rules" ''
+      ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="11ca", ATTR{idProduct}=="0205", RUN+="${bindS3Uart}"
+      SUBSYSTEM=="tty", KERNEL=="ttyUSB*", ATTRS{idVendor}=="11ca", ATTRS{idProduct}=="0205", TAG+="uaccess"
     '')
   ] ++ lib.optionals daq [
     (pkgs.writeTextDir "lib/udev/rules.d/70-embedded-daq.rules" ''
