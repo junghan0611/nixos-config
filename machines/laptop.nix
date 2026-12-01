@@ -93,6 +93,7 @@ in
 
       # USB Autosuspend
       USB_AUTOSUSPEND = 1;
+      USB_DENYLIST = "1ced:1002"; # Keep the USB DAQ awake (#19)
       USB_EXCLUDE_BTUSB = 1;     # Don't suspend Bluetooth
       USB_EXCLUDE_PHONE = 1;     # Don't suspend phone connections
     };

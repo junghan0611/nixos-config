@@ -29,6 +29,11 @@ in {
       ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="11ca", ATTR{idProduct}=="0205", RUN+="${bindS3Uart}"
       SUBSYSTEM=="tty", KERNEL=="ttyUSB*", ATTRS{idVendor}=="11ca", ATTRS{idProduct}=="0205", TAG+="uaccess"
     '')
+    # Keep this DAQ awake on both embedded hosts, including hosts without TLP.
+    # Run after TLP's 85-tlp.rules on USB enumeration.
+    (pkgs.writeTextDir "lib/udev/rules.d/90-embedded-daq-power.rules" ''
+      ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1ced", ATTR{idProduct}=="1002", TEST=="power/control", ATTR{power/control}="on"
+    '')
   ] ++ lib.optionals daq [
     (pkgs.writeTextDir "lib/udev/rules.d/70-embedded-daq.rules" ''
       SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1ced", ATTR{idProduct}=="1002", TAG+="uaccess"
