@@ -106,6 +106,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-herdr-desktop": {
+      "locked": {
+        "lastModified": 1795911899,
+        "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "type": "github"
+      }
+    },
     "nixpkgs-unstable": {
       "locked": {
         "lastModified": 1787631388,
@@ -130,6 +146,7 @@
         "nixpkgs-ghostty": "nixpkgs-ghostty",
         "nixpkgs-herdr": "nixpkgs-herdr",
         "nixpkgs-herdr-core": "nixpkgs-herdr-core",
+        "nixpkgs-herdr-desktop": "nixpkgs-herdr-desktop",
         "nixpkgs-unstable": "nixpkgs-unstable"
       }
     }

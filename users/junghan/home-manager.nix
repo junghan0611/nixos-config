@@ -241,7 +241,7 @@ in {
     inputs.nixpkgs-herdr-core.legacyPackages.${pkgs.stdenv.hostPlatform.system}.herdr-core
   ]) ++ (lib.optionals (isLinux && builtins.elem currentSystemName [ "thinkpad" "oracle" "cyborg" "laptop" ]) (
     # 데스크톱 앱은 자체 pin의 core를 사용한다. Oracle은 xrdp 작업실용.
-    with inputs.nixpkgs-herdr.legacyPackages.${pkgs.stdenv.hostPlatform.system}; [
+    with inputs.nixpkgs-herdr-desktop.legacyPackages.${pkgs.stdenv.hostPlatform.system}; [
       herdr-desktop
     ]
   ));
