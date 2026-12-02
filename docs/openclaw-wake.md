@@ -1,8 +1,10 @@
 # OpenClaw 깨움 표준 — 모든 봇이 하나의 규칙으로 깨어난다
 
+> **#18 이전 Docker 운영 기록.** 아래의 버전·명령·상태 표시는 당시 배포 기준이며 네이티브 운영에 적용하지 않는다. Oracle의 현재 OpenClaw 정본은 `~/.openclaw/AGENTS.md`에서 시작한다. [고정 이력과 복귀 자료 색인](openclaw-legacy.md).
+
 > **상태: 초안 (2026-11-23, OpenClaw 11.7).** 정본 이슈는 [#13](https://github.com/junghan0611/nixos-config/issues/13)이다(#10 흡수). 이 문서는 규칙과 근거를 모으는 자리이고, 봇별 결정 칸은 GLG가 채운다. **이 문서는 설정 변경을 허가하지 않는다.** job 생성·변경, 책상 설치, 새 집은 봇마다 GLG 승인 뒤다.
 >
-> 현재 운영 버전은 [ORACLE.md](../ORACLE.md) `LIVE` 줄, 현재 돌고 있는 자동화의 전량은 [openclaw-automations.md](openclaw-automations.md)가 정본이다. 이 문서는 *어떻게 깨어나야 하는가*를 정하고, 그 두 문서는 *지금 무엇이 도는가*를 적는다.
+> 현재 운영 버전은 [ORACLE.md](https://github.com/junghan0611/nixos-config/blob/de0ae50c3a2d70ce54b76bdcdd2a0520d12df1b8/ORACLE.md) `LIVE` 줄, 현재 돌고 있는 자동화의 전량은 [openclaw-automations.md](openclaw-automations.md)가 정본이다. 이 문서는 *어떻게 깨어나야 하는가*를 정하고, 그 두 문서는 *지금 무엇이 도는가*를 적는다.
 
 ## 0. GLG 방향 (2026-11-23, 직접)
 
@@ -88,7 +90,7 @@
 ## 6. 새 집 — 닷 (glgdot)
 
 - 독립 리포 `~/repos/gh/workspace-glgdot`가 이미 있다. 날짜별 대화 원문(`memory/`), `AGENTS.md`, `MEMORY.md`, `NEXT.md`.
-- OpenClaw 집 = `agents.entries.<id>` + workspace 경로 + Telegram account(봇 토큰) + 모델 정책 + 책상 + 깨움 job. 워크스페이스 졸업 규칙(봇 커밋·허용 remote)은 [ORACLE.md](../ORACLE.md) 워크스페이스 절을 따른다.
+- OpenClaw 집 = `agents.entries.<id>` + workspace 경로 + Telegram account(봇 토큰) + 모델 정책 + 책상 + 깨움 job. 워크스페이스 졸업 규칙(봇 커밋·허용 remote)은 [ORACLE.md](https://github.com/junghan0611/nixos-config/blob/de0ae50c3a2d70ce54b76bdcdd2a0520d12df1b8/ORACLE.md) 워크스페이스 절을 따른다.
 - 11.7 표준 절차: `openclaw agents add <id> --workspace <dir> [--model <id>] [--bind <channel[:accountId]>]`(`concepts/multi-agent.md:69-82`, `cli/agents.md:22-25`). 외부 리포를 workspace로 쓰려면 `agents.entries.<id>.workspace`에 **컨테이너 안 경로**를 준다 — compose가 `~/repos/gh`를 `/home/node/repos/gh`로 마운트하므로 `/home/node/repos/gh/workspace-glgdot`(실측 docker inspect, `concepts/agent-workspace.md:248`). 바인딩에서 `accountId`를 빼면 전 계정이 된다(`concepts/agent-bindings.md:117`), 바인딩은 접근 제어가 아니다(:125). Telegram 계정 소유는 `channels/telegram.md:123`. 확인은 `openclaw agents list --bindings`.
 - 새 집에 깨움은 자동으로 생기지 않는다. 첫 명시 설정 때 ambient owner 하나에게만 "Proactive check"가 1회 provision된다(`gateway/heartbeat.md:131-140`) — 표준 규칙은 봇마다 job을 명시적으로 만든다.
 - 정할 것: agent id, Telegram 봇 계정, 모델(GPT 구독 — 회사 계정 재인증과 순서를 맞춘다), 기존 리포를 workspace로 쓰는 마운트 경로, 깨움 모드.

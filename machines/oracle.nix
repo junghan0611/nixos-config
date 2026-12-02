@@ -1,34 +1,10 @@
 { config, lib, pkgs, inputs, ... }:
 
 let
-  # sudoers는 명령 인자를 안전하게 구조화하지 못한다. 이 wrapper가 허용 동작을
-  # 고정해 OpenClaw Android node 실험에 필요한 tailnet 조작만 root로 수행한다.
-  tailscaleOpenClawNode = pkgs.writeShellScriptBin "tailscale-openclaw-node" ''
-    set -eu
-
-    if [ "$#" -ne 1 ]; then
-      echo "usage: tailscale-openclaw-node {up|serve}" >&2
-      exit 64
-    fi
-
-    case "$1" in
-      up)
-        exec ${pkgs.tailscale}/bin/tailscale up
-        ;;
-      serve)
-        exec ${pkgs.tailscale}/bin/tailscale serve --bg --https=443 http://127.0.0.1:18789
-        ;;
-      *)
-        echo "allowed actions: up, serve" >&2
-        exit 64
-        ;;
-    esac
-  '';
-
   # audit 로그는 0700 root라 조회에 root가 필요한데, sudo NOPASSWD로 auditctl을
   # 통째로 열면 `-D`(규칙 전체 삭제)와 `-e 0`(감사 끄기)까지 같이 열린다.
-  # 즉 감사 설비를 감사 대상이 무력화할 수 있게 된다. 그래서 위 tailscale
-  # wrapper와 같은 방식으로 "읽기 전용 질의"만 고정해 노출한다.
+  # 즉 감사 설비를 감사 대상이 무력화할 수 있게 된다. wrapper는
+  # "읽기 전용 질의"만 고정해 노출한다.
   # 사용자 인자를 일절 받지 않으므로 인자 주입면이 없다.
   auditQuery = pkgs.writeShellScriptBin "audit-query" ''
     set -eu
@@ -77,6 +53,7 @@ in
     ./shared.nix
     # Import the existing hardware configuration
     ../hosts/oracle/hardware-configuration.nix
+    ../modules/openclaw-native.nix
     # Oracle-specific disk configuration (초기 설치용 - 부팅 시에는 hardware-configuration.nix 사용)
     # ../hosts/oracle/disk-config.nix
   ];
@@ -129,7 +106,6 @@ in
   environment.systemPackages = with pkgs; [
     # Cloud utilities
     cloud-utils
-    tailscaleOpenClawNode
     auditQuery
 
     # Monitoring for cloud environment
@@ -242,12 +218,6 @@ in
         }
         {
           command = "/run/current-system/sw/bin/nix-store";
-          options = [ "NOPASSWD" ];
-        }
-        # OpenClaw Android node의 1차 tailnet 실험. wrapper 내부가 up과 이
-        # gateway loopback Serve 레인만 허용한다.
-        {
-          command = "/run/current-system/sw/bin/tailscale-openclaw-node";
           options = [ "NOPASSWD" ];
         }
         # 읽기 전용 audit 질의만. wrapper 내부가 조회 6종으로 고정하므로

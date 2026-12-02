@@ -1,5 +1,7 @@
 # OpenClaw 레퍼런스 지도 — 소스 SSOT 좌표
 
+> **#18 이전 Docker 운영 기록.** 아래의 버전·명령·상태 표시는 당시 배포 기준이며 네이티브 운영에 적용하지 않는다. Oracle의 현재 OpenClaw 정본은 `~/.openclaw/AGENTS.md`에서 시작한다. [고정 이력과 복귀 자료 색인](openclaw-legacy.md).
+
 > **이 문서는 좌표표다. 절차는 `openclaw` 스킬이 진다.**
 > 새 세션이 이 파일을 저절로 읽지는 않는다 — 손이 닿는 경로는 그 스킬(과 AGENTS.md /
 > nixos-config 스킬의 라우팅 줄)이다. OpenClaw를 만지기 전 첫 수(`openclaw docs`,
@@ -32,7 +34,7 @@
 | agents — 필드 전체(모델/heartbeat/workspace 등) | `src/config/zod-schema.agent-runtime.ts` (1056줄) | `AgentEntrySchema` | 봇 엔트리 하나가 가질 수 있는 전 필드. `heartbeat: HeartbeatSchema` 참조가 `:963` |
 | agents — defaults 전용(전역 폴백) | `src/config/zod-schema.agent-defaults.ts` (258줄) | `AgentDefaultsSchema` | `heartbeat: HeartbeatSchema.unwrap()` 이 `:201` — defaults와 entry가 같은 `HeartbeatSchema`를 공유 |
 | 모델 오버라이드/런타임 매핑 | `src/config/zod-schema.agent-model.ts` | (모델별 override 조각) | `agents.defaults.models["<provider/model>"].agentRuntime.id` 오버라이드가 여기 형태 — cron 회귀([gotchas.md](openclaw-gotchas.md) "8.1은 cron 경로에서 런타임 오버라이드를 잃는다") 조사 시 시작점 |
-| 런타임 id 해석(“pi”=openclaw 별칭) | 소스 미확인 — dist만 확인 (`/app/dist/agent-runtime-id-*.js`, [ORACLE.md](../ORACLE.md) §런타임 지형 인용) | `OPENCLAW_AGENT_RUNTIME_ID` | ⚠️ **미확인**: 이 정확한 상수/deprecation 주석이 있는 소스 파일을 이번 조사에서 못 찾았다(런타임 id 정규화는 `src/agents/` 어딘가로 추정되나 이번 세션에서 grep 미실시). 다음 세션 숙제로 남긴다 |
+| 런타임 id 해석(“pi”=openclaw 별칭) | 소스 미확인 — dist만 확인 (`/app/dist/agent-runtime-id-*.js`, [ORACLE.md](https://github.com/junghan0611/nixos-config/blob/de0ae50c3a2d70ce54b76bdcdd2a0520d12df1b8/ORACLE.md) §런타임 지형 인용) | `OPENCLAW_AGENT_RUNTIME_ID` | ⚠️ **미확인**: 이 정확한 상수/deprecation 주석이 있는 소스 파일을 이번 조사에서 못 찾았다(런타임 id 정규화는 `src/agents/` 어딘가로 추정되나 이번 세션에서 grep 미실시). 다음 세션 숙제로 남긴다 |
 | channels / accounts 스키마 | `src/config/zod-schema.channels-config.ts` (71줄), `zod-schema.channels.ts` (19줄) | `ChannelsSchema` | 채널별 `accounts.<id>` 서브객체(봇토큰·allowFrom 등)의 스키마 뼈대 |
 | channel account 세부(공통 필드) | `src/config/channel-account-config.ts` | (계정 설정 헬퍼) | 텔레그램처럼 멀티계정 채널의 계정별 필드 정규화 |
 | **agent ↔ channel account 바인딩** | `src/config/zod-schema.agents.ts:90-163` | `BindingMatchSchema`, `RouteBindingSchema`, `AcpBindingSchema`, `BindingsSchema` | `bindings[].match.{channel,accountId}` → `agentId` 라우팅의 **스키마**. 오늘 우리를 문 문제(텔레그램 계정↔에이전트 결선)가 정의된 자리 |
@@ -275,7 +277,7 @@ deprecation 내용까지 읽진 않았다(미확인).
 - 반대로 **어떤 필드가 허용되는지, 어떤 kind가 존재하는지, 우리 config가 왜 이 모양이어야 하는지**는
   소스(zod 스키마 + 타입)가 유일한 권위다 — 라이브 config 파일 자체는 "그 스키마 아래 우리가 고른
   한 인스턴스"일 뿐이라 구조적 질문에 답을 못 준다.
-- 실측으로 이 원칙이 이미 한 번 증명됐다: [ORACLE.md](../ORACLE.md) "`sessions list`의 Model 컬럼이
+- 실측으로 이 원칙이 이미 한 번 증명됐다: [ORACLE.md](https://github.com/junghan0611/nixos-config/blob/de0ae50c3a2d70ce54b76bdcdd2a0520d12df1b8/ORACLE.md) "`sessions list`의 Model 컬럼이
   표와 다르면, 표가 아니라 세션이 진실이다" — 문서(구조를 적어놓은 것)와 라이브 세션(동작 중인 것)이
   갈릴 때 라이브가 이겼다. 같은 원칙의 일반화가 "동작은 라이브, 구조는 소스"다.
 

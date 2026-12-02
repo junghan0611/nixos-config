@@ -1,5 +1,7 @@
 # OpenClaw 운영 Gotcha 모음
 
+> **#18 이전 Docker 운영 기록.** 아래의 버전·명령·상태 표시는 당시 배포 기준이며 네이티브 운영에 적용하지 않는다. Oracle의 현재 OpenClaw 정본은 `~/.openclaw/AGENTS.md`에서 시작한다. [고정 이력과 복귀 자료 색인](openclaw-legacy.md).
+
 `AGENTS.md`에서 분리된 현장 디버깅/incident 참고. nixos-config가 OpenClaw 담당자이므로 이 파일이 SSOT.
 
 세 카테고리:
@@ -478,7 +480,7 @@ Claude Code·copilot CLI는 **프롬프트를 argv에 통째로 싣는다.** 그
 | 확인 | 결과 |
 |---|---|
 | upstream `openclaw/acpx` PR #245 | **CLOSED, 머지 안 됨** (`mergedAt=null`, 2026-04-21). 스크립트 주석의 "still OPEN"은 화석 |
-| 이 배포의 ACP | `acp.enabled=false`, acp 쓰는 agent 0개 (2026-06-10 제거, [ORACLE.md](../ORACLE.md) §ACP 제거 완료) |
+| 이 배포의 ACP | `acp.enabled=false`, acp 쓰는 agent 0개 (2026-06-10 제거, [ORACLE.md](https://github.com/junghan0611/nixos-config/blob/de0ae50c3a2d70ce54b76bdcdd2a0520d12df1b8/ORACLE.md) §ACP 제거 완료) |
 | 8.1 이미지의 acpx | **미설치**. `/app/node_modules/acpx` 부재, `.bin/acpx`·`.bin/claude-agent-acp` 둘 다 **dangling 심링크** |
 | 컨테이너 프로세스 | gateway 4개뿐, acpx/claude-agent-acp 0 |
 
@@ -1040,7 +1042,7 @@ Since the 4.23 upgrade, `~/repos/gh:rw` and `~/org/{meta,bib,notes}:rw` are open
 
 ### Codex catalog — models.json drift on upgrade is expected (2026-04-25)
 
-> **⚠️ 2026-08-07 이후 이 절은 이력 문서다.** codex 런타임 의존성을 전부 제거했다(`plugins.entries.codex.enabled=false`, `gpt-5.4`/`gpt-5.4-mini` 카탈로그 삭제). 서빙 경로에 codex가 없으므로 이 drift는 더 이상 운영 이슈가 아니다 — `agents/*/agent/models.json`에 Codex provider 블록이 남아있어도 참조하는 모델이 0이다. codex를 되살리는 경우에만 다시 유효해진다. 배경은 [ORACLE.md](../ORACLE.md) §"런타임 지형".
+> **⚠️ 2026-08-07 이후 이 절은 이력 문서다.** codex 런타임 의존성을 전부 제거했다(`plugins.entries.codex.enabled=false`, `gpt-5.4`/`gpt-5.4-mini` 카탈로그 삭제). 서빙 경로에 codex가 없으므로 이 drift는 더 이상 운영 이슈가 아니다 — `agents/*/agent/models.json`에 Codex provider 블록이 남아있어도 참조하는 모델이 0이다. codex를 되살리는 경우에만 다시 유효해진다. 배경은 [ORACLE.md](https://github.com/junghan0611/nixos-config/blob/de0ae50c3a2d70ce54b76bdcdd2a0520d12df1b8/ORACLE.md) §"런타임 지형".
 
 
 OpenClaw 2026.4.23 synthesizes the `openai-codex/gpt-5.5` OAuth row automatically. After the upgrade, `git diff config/agents/*/agent/models.json` shows `gpt-5.4 → gpt-5.5` in the Codex provider block. This is catalog-layer drift; the **serving model** is still `openai-codex/gpt-5.4` because `agents.list[].model` pins it explicitly. Verify with:

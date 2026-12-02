@@ -114,7 +114,7 @@ step 'Zombie processes by parent (no command arguments; >10 under one parent = i
 step 'Docker disk accounting (shared sizes are not freed-space guarantees)' docker system df
 step 'Dangling images (no deletion)' docker images --filter dangling=true --no-trunc
 step 'Containers' docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
-step 'Gateway image/state' docker inspect openclaw-gateway --format 'image={{.Image}} init={{.HostConfig.Init}} running={{.State.Running}} health={{.State.Health.Status}} restart={{.RestartCount}}'
+step 'Preserved Docker Gateway image/state (not native health)' docker inspect openclaw-gateway --format 'image={{.Image}} init={{.HostConfig.Init}} running={{.State.Running}} health={{.State.Health.Status}} restart={{.RestartCount}}'
 printf '%s\n' 'ESTIMATE_UNAUDITED: diskclean hides some du/find errors; exit0 does not prove the estimate complete or approve all its targets.' | tee -a "$LOG"
 step 'Cleanup estimate only; partial errors may be hidden (no pnpm/docker)' env DEVICE=oracle bash "$REPO/scripts/diskclean.sh" deep --dry-run
 if $NIX_PLAN; then
