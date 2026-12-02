@@ -1,6 +1,8 @@
 # Telegram 그룹·토픽 운영
 
-OpenClaw 2026.9.8 시점에 작성했다(현재 운영 버전은 [ORACLE.md](../ORACLE.md) Model routing 절의 `LIVE` 줄). 라이브 설정·토큰·사용자/방 ID는 private runtime에만 둔다.
+> **#18 이전 Docker 운영 기록.** 아래의 버전·명령·상태 표시는 당시 배포 기준이며 네이티브 운영에 적용하지 않는다. Oracle의 현재 OpenClaw 정본은 `~/.openclaw/AGENTS.md`에서 시작한다. [고정 이력과 복귀 자료 색인](openclaw-legacy.md).
+
+OpenClaw 2026.9.8 시점에 작성했다(현재 운영 버전은 [ORACLE.md](https://github.com/junghan0611/nixos-config/blob/de0ae50c3a2d70ce54b76bdcdd2a0520d12df1b8/ORACLE.md) Model routing 절의 `LIVE` 줄). 라이브 설정·토큰·사용자/방 ID는 private runtime에만 둔다.
 
 ## 그룹과 개인 대화
 

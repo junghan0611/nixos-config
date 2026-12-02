@@ -1,5 +1,7 @@
 # OpenClaw 자동화 SSOT — 봇별 크론/heartbeat 현황
 
+> **#18 이전 Docker 운영 기록.** 아래의 버전·명령·상태 표시는 당시 배포 기준이며 네이티브 운영에 적용하지 않는다. Oracle 유지보수 수집의 해시 대상은 Docker 이력이다. Oracle의 현재 OpenClaw 정본은 `~/.openclaw/AGENTS.md`에서 시작한다. [고정 이력과 복귀 자료 색인](openclaw-legacy.md).
+
 > **이 문서가 SSOT다.** "사람이 말을 걸지 않아도 도는 것"의 전량을 봇별로 적는다.
 > 라이브와 어긋나면 라이브가 옳고 이 문서가 틀린 것이다 — 발견 즉시 고쳐라.
 >
@@ -7,13 +9,13 @@
 > 그 출력의 §1·§1b가 이 문서의 표와 같아야 한다. 다르면 이 문서를 갱신한다.
 
 기준 시각: **2026-09-10 07:5x KST** · OpenClaw **2026.8.2** (0965053)
-> 이 문서의 버전 숫자는 측정 시점 기록이다. 현재 운영 버전은 [ORACLE.md](../ORACLE.md) Model routing 절의 `LIVE` 줄 하나로 판정한다.
+> 이 문서의 버전 숫자는 측정 시점 기록이다. 현재 운영 버전은 [ORACLE.md](https://github.com/junghan0611/nixos-config/blob/de0ae50c3a2d70ce54b76bdcdd2a0520d12df1b8/ORACLE.md) Model routing 절의 `LIVE` 줄 하나로 판정한다.
 
 재확인: **2026-11-14 13:15 KST** · OpenClaw **2026.11.3** — turnwatch §1 활성 2개(memento fable-5-2, morning sonnet-5-5)와 §1b disabled 4개 모델 표기를 대조(`.agent-reports/openclaw-v2026.11.3-review/turnwatch-20261114.txt`, 비공개). 이전 재확인: **2026-10-12 18:4x KST** · OpenClaw **2026.10.2** (b8952d4) 컷오버 직후 — turnwatch §1 활성 2개(스케줄·모델)가 아래 표와 일치. §1b disabled 10개는 이번에 표와 대조하지 않았다.
 
 운영 가용성 변경: **2026-10-25 · 10.4** — ZAI(`zai`)·Grok/xAI(`xai`) provider는 GLG 요청으로 disabled. Gemini Telegram account도 정지, heartbeat는 명시 `0m`이며 재시작 후 RPC에서 disabled 확인. Gemini의 크론은 변경 전부터 enabled 항목이 없었고 이번에 크론을 추가·재활성화하지 않았다. 아래의 보존 모델 이름을 현재 호출 허가로 읽지 않는다. 대체 유료 모델·자동 fallback·자동 재개는 금지이며 재개는 GLG가 별도 결정한다.
 
-관련: [ORACLE.md](../ORACLE.md) (운영 핸드북) · [openclaw-gotchas.md](openclaw-gotchas.md) (함정) · [NEXT.md](../NEXT.md) (후속)
+관련: [ORACLE.md](https://github.com/junghan0611/nixos-config/blob/de0ae50c3a2d70ce54b76bdcdd2a0520d12df1b8/ORACLE.md) (운영 핸드북) · [openclaw-gotchas.md](openclaw-gotchas.md) (함정) · [NEXT.md](../NEXT.md) (후속)
 
 ---
 
@@ -184,7 +186,7 @@ memento `nextRunAtMs`·`anchorMs`, `heartbeat-bbot` disabled, `{every:"0m"}` 가
 
 | 스위치 | 값 | 비고 |
 |---|---|---|
-| `skills.workshop.autonomous.mode` | **`off`** | 10.7이 `propose`를 제거해 명시 `off`로 이관, `approvalPolicy`는 retired([ORACLE.md](../ORACLE.md) 10.7 Workshop 이관). 2026-09-13의 `propose`는 과거 값. unset 금지(`auto` 상속). `skill-collection-review` 6개 job은 라이브 목록에 없다(2026-10-26 실측) |
+| `skills.workshop.autonomous.mode` | **`off`** | 10.7이 `propose`를 제거해 명시 `off`로 이관, `approvalPolicy`는 retired([ORACLE.md](https://github.com/junghan0611/nixos-config/blob/de0ae50c3a2d70ce54b76bdcdd2a0520d12df1b8/ORACLE.md) 10.7 Workshop 이관). 2026-09-13의 `propose`는 과거 값. unset 금지(`auto` 상속). `skill-collection-review` 6개 job은 라이브 목록에 없다(2026-10-26 실측) |
 | `plugins.entries.memory-core.config.dreaming.enabled` | `false` | GLG: 아직 안정화된 기술이 아니다. 스위치를 끈 것으로 끝내지 않고 **4월 산출물 880청크도 회수**했다(2026-09-06 — 완료 영수증: [옛 NEXT §B 실행 완료](https://github.com/junghan0611/nixos-config/blob/07849d5/NEXT.md?plain=1#L577), 누적 1,715청크는 [CHANGELOG](../CHANGELOG.md) 8.2 baseline 항목). 켜지 말 것 |
 | `plugins.entries.active-memory.enabled` | **`false`** | 2026-09-01 typing 조사 중 비활성; 원인 인과는 미확정 |
 | `hooks.internal` | `enabled` (`boot-md`, `session-memory`) | 턴을 스스로 만들진 않지만 인벤토리에 포함 |

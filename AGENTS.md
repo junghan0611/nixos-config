@@ -14,8 +14,9 @@ This is not generic NixOS documentation. It is the handbook for the operator (hu
 
 | 작업 맥락 | 펼칠 문서 |
 |---|---|
-| **`oracle` 호스트 작업** | [ORACLE.md](ORACLE.md) — 호스트 운영과 이전 Docker OpenClaw 운영 참고 |
-| **새 OpenClaw 런타임의 설정·버전·봇·모델** | Oracle의 `/home/junghan/.openclaw/AGENTS.md`부터 읽는다. [#18](https://github.com/junghan0611/nixos-config/issues/18) 이관 중이며, 이 리포의 OpenClaw 문서와 `ORACLE.md`의 Docker `LIVE` 절은 이전 배포 참고다. |
+| **`oracle` 호스트 작업** | [ORACLE.md](ORACLE.md) — Node/PATH, SSH·connector, 호스트 운영과 복귀 보존 |
+| **네이티브 OpenClaw 실행·설정·버전·봇·자동화·스킬** | Oracle의 `/home/junghan/.openclaw/AGENTS.md`부터 읽는다. 호스트에서는 `~/.openclaw/run.sh`가 런타임 메뉴다. [#18](https://github.com/junghan0611/nixos-config/issues/18) |
+| **기존 Docker OpenClaw** | [고정 이력과 복귀 자료 색인](docs/openclaw-legacy.md) — `~/openclaw` 및 공개 Docker 참조본은 보존한다. 네이티브에 적용하지 않는다. |
 | **Oracle 분기 유지보수·정리·재부팅** | **`oracle-reboot` 스킬** — 승인·유휴 게이트·재접속 복구의 정본. [진입 안내](docs/oracle-maintenance.md), `run.sh d)` 사전 수집 |
 | **`cyborg` 설치·하드웨어 준비** | [CYBORG.md](CYBORG.md) — 인수 전 초안과 설치 절차 |
 | **`thinkpad` 로컬 AI (Ollama)** | [THINKPAD.md](THINKPAD.md) |
@@ -24,17 +25,10 @@ This is not generic NixOS documentation. It is the handbook for the operator (hu
 | **`nuc` / `laptop` 일반 NixOS 작업** | 이 문서 + 표준 NixOS 흐름 |
 | **새 PC 설치 후 메인 환경 이관** | [docs/new-pc-migration.md](docs/new-pc-migration.md) — 데이터·도구·비밀·세션 검증 |
 | **랩탑 보조 SSD·UFS 카드** | [docs/laptop-extra-storage.md](docs/laptop-extra-storage.md) — `/data` 마운트와 `~/data` 접근 |
-| 함정 카탈로그 (OpenClaw) | [docs/openclaw-gotchas.md](docs/openclaw-gotchas.md) |
-| **OpenClaw 런타임을 실제로 만짐** (봇 설정·heartbeat·cron·채널·스키마) | `openclaw` **스킬** — 기억이 아니라 그 버전의 사실로 만지는 절차. 첫 수는 `openclaw docs` / `config schema` |
-| **OpenClaw 버전업** (이미지 교체) | `openclaw-update` **스킬** — 마이너/메이저 판정, GLG 방식 교체 순서, 함정표, 읽기 전용 점검 스크립트 |
-| OpenClaw 주제별 소스 좌표 (`src/…:줄`) | [docs/openclaw-reference-map.md](docs/openclaw-reference-map.md) — v2026.8.2 고정 클론 기준 |
-| **봇별 크론/heartbeat — 무엇이 사람 없이 도는가** | [docs/openclaw-automations.md](docs/openclaw-automations.md) — **자동화 SSOT**. 동기화 `./run.sh w)` |
-| **봇이 어떻게 깨어나야 하는가 — 깨움 표준·책상·새 집** (#13) | [docs/openclaw-wake.md](docs/openclaw-wake.md) — 11.7 기준 표준 규칙 초안, 봇별 결정은 GLG |
-| **entwurf 책상 설치·실사용** (봇에 garden id 붙이기, #160) | [docs/openclaw-entwurf-desk.md](docs/openclaw-entwurf-desk.md) — 절차·승인·롤백·관측 기록. 운영 규칙은 gotchas 책상 절 |
 
 > **핵심 분리 원칙**: nixos-config에서 `oracle`이 아니면 OpenClaw를 볼 필요가 없다. oracle/openclaw 작업이 아니라면 ORACLE.md를 열지 마라 — 이 문서만으로 충분하다.
 >
-> **형제 cwd 원칙**: 새 OpenClaw 운영 담당은 Oracle의 `~/.openclaw`에서 시작한다. `~/openclaw`는 기존 Docker 운영 리포다. nixos-config의 기존 OpenClaw 명령과 자산은 이관 중 참고 및 복귀에 사용한다.
+> **형제 cwd 원칙**: 네이티브 OpenClaw 운영 담당은 Oracle의 `~/.openclaw`에서 시작한다. `~/openclaw`는 정지 보존한 Docker 운영 리포다. 호스트 구성 작업과 런타임 상태 변경은 별도 승인이다.
 
 ---
 
@@ -69,7 +63,7 @@ run.sh           operator entrypoint for recurring tasks
 
 ### run.sh
 
-Shared human+agent operator interface. If a task already has a `run.sh` path, extend it rather than duplicate. Current scope: flake updates, rebuild/switch/rollback, cleanup, Oracle service helpers, OpenClaw tunnel/restart/status/pairing, skill deploy (`k)`). oracle/openclaw helper 상세는 [ORACLE.md](ORACLE.md).
+Shared human+agent operator interface. If a host task already has a `run.sh` path, extend it rather than duplicate. Current scope: flake updates, rebuild/switch/rollback, cleanup, Oracle host and RDP helpers. 이전 Docker 메뉴와 자산은 [복귀 자료](docs/openclaw-legacy.md)에 구분한다. 네이티브 런타임 운영은 이 메뉴의 역할이 아니다.
 
 ### Workflow preference
 
@@ -143,7 +137,7 @@ sudo nixos-rebuild switch --flake .#<profile>
 ./scripts/diskclean.sh deep --with-docker
 ```
 
-> oracle/openclaw 명령(live models, restart/recreate, 업그레이드)은 [ORACLE.md](ORACLE.md) §7 Commands.
+> Oracle 호스트는 [ORACLE.md](ORACLE.md), 네이티브 OpenClaw의 Gateway와 버전업은 Oracle `~/.openclaw/AGENTS.md`를 본다. [NEXT.md](NEXT.md)의 기존 Docker 레인 기록은 별도로 보존한다.
 
 ---
 

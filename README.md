@@ -4,24 +4,22 @@
 
 This repository declares and tends the machines in which GLG and AI siblings work. NixOS and home-manager form the foundation of a larger operating home. A desktop, a cloud host, a container, and a resident agent runtime need somewhere to stand, ways to reach the person's work, and a way to recover when something changes.
 
-We treat **OpenClaw as an inhabited machine**. Its residents have workspaces, records, tools, scheduled awakenings, and continuity between human turns. Maintaining that home is a core responsibility of this repository.
+We treat **OpenClaw as an inhabited machine**. Its residents have workspaces, records, tools, scheduled awakenings, and continuity between human turns. This repository maintains the Oracle host beneath that home; the native runtime has its own operating repository.
 
 The premise is larger than putting an agent in a disposable virtual machine. The home sits inside the same recorded working environment as the person: projects, editor, agenda, documents, and other siblings. This is a personal, actively used system, not a distribution or a turnkey agent platform. A reader can borrow its patterns without copying its machines unchanged.
 
 ## What this repository owns
 
 - **Human and agent machines:** four NixOS profiles spanning desktops and a cloud VM, with shared foundations and explicit differences.
-- **OpenClaw's operational home:** container images, host connections, runtime provisioning, release-paced upgrades, state migration, availability, and recovery. The private `openclaw-config` live counterpart is maintained as part of this operation.
+- **Oracle host continuity:** shared Node/npm and PATH, SSH and networking, host-side service recovery, and the preservation boundary for the former Docker OpenClaw deployment.
 - **User environment:** home-manager modules for i3wm, shells, terminals, Doom Emacs integration, fonts, and language tooling.
 - **Package policy:** Nix first; one explicit list for tools that must live outside Nix; per-repository devShells for project-specific versions.
 - **Shared housekeeping:** the `run.sh` operator entrypoint, resource budgets, data/repository retirement, service continuity, and coordination with the projects sharing the machine.
 - **Public operating knowledge:** declarations, Docker references, procedures, and reviewed lessons, with private lives and credentials kept out of the public tree.
 
-## Why OpenClaw lives here, not in agent-config
+## Host, runtime, and shared tools
 
-[agent-config](https://github.com/junghan0611/agent-config) supplies shared skills, profiles, alignment, and a proving ground for harness configuration. OpenClaw consumes those skills too. But supplying a resident's tools is different from maintaining the machine they live in: persistent state, containers, host access, capacity, upgrades, and recovery belong to this operating home.
-
-NixOS forms the outer fence; Docker makes an inner home. Its **capable residents reach into the person's working environment**: in this configured deployment, they can edit deliberately shared host repositories and use the Emacs agent-server APIs to read and edit agenda and documents. The home reaches beyond the container. That reach is useful, and it makes the placement of fences, resource limits, and publication boundaries consequential; a writable mount is not blanket approval for every action. For tracked repository changes, Git—not the mount—is the rollback surface; private runtime state needs a separate recovery plan.
+[agent-config](https://github.com/junghan0611/agent-config) supplies shared skills, profiles, alignment, and a proving ground for harness configuration. Supplying a resident's tools is different from operating the runtime or maintaining the machine it shares. A writable mount is not blanket approval for every action; Git can recover tracked files, not private runtime state.
 
 The agent-server implementation belongs to [doomemacs-config](https://github.com/junghan0611/doomemacs-config). This house provisions and tends the environment and connections around it. Likewise, it can ask [andenken](https://github.com/junghan0611/andenken) to reduce its footprint when the shared machine is short of space, without taking over that project's memory architecture or data-retention decisions.
 
@@ -30,13 +28,14 @@ The agent-server implementation belongs to [doomemacs-config](https://github.com
 | Home | Responsibility |
 |---|---|
 | **nixos-config** | Machines, container homes, host connections, shared resources, and operational continuity |
-| **`openclaw-config` (private)** | Deployed OpenClaw configuration and private runtime material; agent workspaces may have their own private repositories |
+| **`~/.openclaw` on Oracle (private)** | Native OpenClaw operation, settings, releases, and validation; agent workspaces may have their own private repositories |
+| **`~/openclaw` on Oracle (private)** | Former Docker deployment, preserved separately for recovery |
 | [agent-config](https://github.com/junghan0611/agent-config) | Shared skills, alignment, consumer profiles, and harness proving ground |
 | [doomemacs-config](https://github.com/junghan0611/doomemacs-config) | Editor behavior, Org work, and the Emacs agent-server implementation |
 | [entwurf](https://github.com/junghan0611/entwurf) | Sibling addressing, visible lifecycle, delivery, and the integrations it explicitly owns |
 | [andenken](https://github.com/junghan0611/andenken) | Searchable memory and source-aware return to original records |
 
-This is **one operational responsibility, with distinct storage and publication boundaries**. The operating method is developed in public while the residents' private records stay in their own homes. For upgrade and recovery practice, see the [OpenClaw operating section below](#openclaw--a-home-maintained-across-releases) and [ORACLE.md](ORACLE.md).
+Runtime procedures and private records stay with their owners. For the host/runtime boundary and recovery references, see [OpenClaw below](#openclaw--a-home-maintained-across-releases) and [ORACLE.md](ORACLE.md).
 
 ## Current baseline
 
@@ -76,17 +75,9 @@ A `broken` package marker is a reason to investigate, not automatically to bypas
 
 ### OpenClaw — a home maintained across releases
 
-OpenClaw stewardship is an ongoing operating line: follow upstream changes, qualify the image and tool environment, distinguish a compatible swap from a state migration, and verify that the residents can resume their work. The [v2026.10.26 operating record](https://github.com/junghan0611/nixos-config/releases/tag/v2026.10.26) includes the 10.7 migration and a scheduled agent's return to actual delivery. It is an example of that responsibility, not a permanent version pin for this README.
+Oracle moved to a native OpenClaw runtime in [#18](https://github.com/junghan0611/nixos-config/issues/18). Its operator starts at `~/.openclaw/AGENTS.md` for the installed version, settings, upgrades, skills, and recovery. NixOS supplies the host prerequisites and retains the boot, access, and recovery boundaries in [ORACLE.md](ORACLE.md).
 
-**`openclaw-config` is private live authority, not a second public template.** Deployed configuration, authentication material, conversations, and workspaces stay outside this public tree. Public Dockerfile/Compose copies and operational procedures can be reviewed and reused without exposing those contents. A reference copy is neither proof of current deployment nor permission to overwrite live state. Consult [ORACLE.md](ORACLE.md) for the current baseline, routing, and ownership; the former ACP route is not the current architecture.
-
-Operations distinguish:
-
-- **Configuration changes** from **environment/mount changes** when choosing restart versus recreation.
-- **Schema-compatible image swaps** from **state migrations** when choosing upgrade and rollback procedures.
-- **HTTP health** from **authenticated UI, WebSocket, and actual message delivery** when judging recovery.
-
-Read [ORACLE.md](ORACLE.md) and the [OpenClaw update skill](.claude/skills/openclaw-update/SKILL.md) before touching that runtime. This README is not a deployment runbook.
+The former Docker deployment is stopped and preserved, not a template for the native runtime. [Docker references and fixed operating history](docs/openclaw-legacy.md) stay available for review and recovery. The public copies neither prove current deployment nor authorize modifying the preserved private configuration, credentials, or state.
 
 ### Services around the home
 
@@ -175,11 +166,11 @@ See the [archived blacksmith's workshop essay](docs/deprecated/20251018T184200--
 | What should the next session do? | [NEXT.md](NEXT.md) |
 | Why were operational choices made? | [ROADMAP.md](ROADMAP.md) |
 | What changed in released snapshots? | [CHANGELOG.md](CHANGELOG.md) |
-| How is the cloud runtime operated? | [ORACLE.md](ORACLE.md) |
+| How is the cloud host operated? | [ORACLE.md](ORACLE.md) |
+| Where are native OpenClaw operations and automation documented? | Oracle `~/.openclaw/AGENTS.md` |
 | How is a planned Oracle reboot performed and verified? | [oracle-reboot skill](.claude/skills/oracle-reboot/SKILL.md) |
 | How are large datasets, repository checkouts, and agent leftovers retired? | [Data retirement and storage-budget procedure](docs/data-retirement.md) |
-| What recurring runtime failures should not be repeated? | [OpenClaw gotchas](docs/openclaw-gotchas.md) |
-| What runs without a human turn? | [Automation SSOT](docs/openclaw-automations.md) |
+| Where is the former Docker operation documented? | [Fixed Docker history and recovery references](docs/openclaw-legacy.md) |
 | How are packages added? | [Package policy](AGENTS.md) · [external package list](scripts/external-packages.sh) |
 | What are the desktop keybindings? | [i3 home-manager module](users/junghan/modules/i3.nix) |
 

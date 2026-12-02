@@ -1,9 +1,11 @@
 # entwurf × OpenClaw — 봇 책상 설치·실사용 절차 (oracle)
 
+> **#18 이전 Docker 운영 기록.** 아래의 버전·명령·상태 표시는 당시 배포 기준이며 네이티브 운영에 적용하지 않는다. Oracle의 현재 OpenClaw 정본은 `~/.openclaw/AGENTS.md`에서 시작한다. [고정 이력과 복귀 자료 색인](openclaw-legacy.md).
+
 > **상태: main 책상 설치·왕복 완료 (2026-11-15 A 창, 1–12단계).** 13단계 영수증은 entwurf 릴리즈 커밋 뒤 재측정 대기. 다음 집 mini. (entwurf #160)
 > 처음 가는 길이라 되는 것 자체가 관측이다. 실행하면서 놀란 지점은 맨 아래 **관측 기록**에 그 자리에서 적는다.
 >
-> 운영 규칙(책상이 버티게 하는 규칙 넷)은 [openclaw-gotchas.md 책상 절](openclaw-gotchas.md)과 `openclaw` 스킬 §12가 정본이다. 이 문서는 **설치하고 처음 써 보는 순서**만 다룬다.
+> 운영 규칙(책상이 버티게 하는 규칙 넷)은 [openclaw-gotchas.md 책상 절](openclaw-gotchas.md)과 [당시 Docker 스킬 §12](https://github.com/junghan0611/nixos-config/blob/de0ae50c3a2d70ce54b76bdcdd2a0520d12df1b8/.claude/skills/openclaw/SKILL.md)가 당시 정본이었다. 이 문서는 **설치하고 처음 써 보는 순서**만 다룬다.
 
 ## 무엇을 만드나
 

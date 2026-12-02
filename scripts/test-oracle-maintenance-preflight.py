@@ -168,8 +168,29 @@ class PreflightTests(unittest.TestCase):
 
 
 class RebootSkillGateTests(unittest.TestCase):
-	def test_documented_gate_is_fail_closed_without_running_shell(self):
+	def test_host_documents_gate_but_does_not_embed_a_live_reboot(self):
 		skill = SCRIPT.parent.parent / '.claude/skills/oracle-reboot/SKILL.md'
+		doc = skill.read_text()
+		gate = doc.split('## 4. 최종 유휴 게이트', 1)[1].split('## 5. 재접속', 1)[0]
+		self.assertIn('Oracle `~/.openclaw/AGENTS.md`', doc)
+		self.assertIn('재부팅하지 않는다', gate)
+		self.assertIn('최소 60초', gate)
+		self.assertIn('openclaw-legacy.md', gate)
+		blocks = re.findall(r'^([ \t]*)```bash\n(.*?)\n\1```', doc, re.S | re.M)
+		self.assertTrue(blocks)
+		for _, code in blocks:
+			r = subprocess.run(['bash', '-n'], input=code, text=True, capture_output=True, timeout=5)
+			self.assertEqual(r.returncode, 0, r.stderr)
+			self.assertNotIn('gateway.suspend.prepare', code)
+			self.assertNotIn('docker exec', code)
+			for line in code.splitlines():
+				if 'systemctl reboot' in line:
+					self.assertIn('sudo -n -l ', line)
+
+
+class LegacyDockerRebootGateTests(unittest.TestCase):
+	def test_documented_gate_is_fail_closed_without_running_shell(self):
+		skill = SCRIPT.parent.parent / 'docs/openclaw-legacy-reboot.md'
 		match = re.search(r"python3 -I - \"\$R/suspend-prepare.final.json\" \"\$shutdown_budget_ms\" <<'PY_GATE'\n(.*?)\nPY_GATE", skill.read_text(), re.S)
 		self.assertIsNotNone(match, 'Documented Python-only gate changed; review the test contract')
 		code = match.group(1)
@@ -201,7 +222,7 @@ class RebootSkillGateTests(unittest.TestCase):
 			self.assertNotEqual(result.returncode, 0, 'Old 5s minimum must not bypass shutdown budget')
 
 	def test_documented_bash_syntax_and_isolation_shape(self):
-		skill = SCRIPT.parent.parent / '.claude/skills/oracle-reboot/SKILL.md'
+		skill = SCRIPT.parent.parent / 'docs/openclaw-legacy-reboot.md'
 		blocks = re.findall(r'^([ \t]*)```bash\n(.*?)\n\1```', skill.read_text(), re.S | re.M)
 		self.assertTrue(blocks)
 		for _, code in blocks:
@@ -213,6 +234,7 @@ class RebootSkillGateTests(unittest.TestCase):
 		self.assertLess(gate.index('sudo -n -l '), gate.index('gateway.suspend.prepare'))
 		self.assertIn('reboot-attempt.flag', gate)
 		self.assertIn('reboot-command.exit', gate)
+
 
 
 class DiskcleanSafetyTests(unittest.TestCase):

@@ -404,7 +404,7 @@
 
 ### 업데이트 절차 내재화
 
-- 흩어져 있던 판정·패치 이식·기동·복귀·함정을 **[openclaw-update 스킬](.claude/skills/openclaw-update/SKILL.md)**로 모았다. 자동 교체기가 아니라 사람이 단계별 결과를 확인하는 절차서이며, 기존 OpenClaw·NixOS 스킬과 운영 문서에서 연결했다.
+- 흩어져 있던 판정·패치 이식·기동·복귀·함정을 **[당시 openclaw-update 스킬](https://github.com/junghan0611/nixos-config/blob/de0ae50c3a2d70ce54b76bdcdd2a0520d12df1b8/.claude/skills/openclaw-update/SKILL.md)**로 모았다. 자동 교체기가 아니라 사람이 단계별 결과를 확인하는 절차서이며, 기존 OpenClaw·NixOS 스킬과 운영 문서에서 연결했다.
 - 읽기 전용 preflight·verify 점검면을 추가하고 교차 검수로 실패 시 닫히도록(fail-closed) 수선했다. 조회 실패·잘못된 스키마를 마이너로 오판하거나 RPC 실패를 마지막 URL 성공으로 덮는 경로를 오프라인 실패 fixture로 재현·차단했다. 설정 사본·패치·이미지 비교 누락은 UNKNOWN, 설정 변경은 경로명만 출력해 사람의 판단을 받는다. Linux ARM64 이미지 선택과 전체 패치 해시도 검증한다. 스키마 선언은 초기 분류 근거이지 모든 미래 릴리즈의 실행 승인이나 롤백 안전성 증명이 아니다. 실제 모델 smoke·삭제·push 권한은 별도로 구분한다.
 
 ### 음성 접점 조사
