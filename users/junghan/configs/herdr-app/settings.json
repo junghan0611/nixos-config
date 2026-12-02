@@ -1,0 +1,11 @@
+{
+  "zoom": 1.2,
+  "sounds": {
+    "enabled": true
+  },
+  "font": "GLG Nerd Font Mono",
+  "font_ligatures": false,
+  "minimum_contrast": 1,
+  "appearance": "dark",
+  "ui_font": "GLG Nerd Font Mono"
+}
