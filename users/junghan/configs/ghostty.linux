@@ -47,6 +47,4 @@ theme = Dracula
 cursor-color = #ff4769
 cursor-text = #0d0e1c
 
-# hc workflow: Ghostty scrolls its own scrollback. These keys are not forwarded to tmux.
-keybind = alt+u=scroll_page_fractional:-0.5
-keybind = alt+v=scroll_page_fractional:0.5
+# Leave Alt+u and Alt+v to tmux for copy mode and half-page scrolling.
