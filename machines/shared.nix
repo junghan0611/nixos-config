@@ -355,7 +355,8 @@ in
   ] ++ lib.optionals (!isOracle) [
     # Oracle(헤드리스, 저장공간 민감)에서는 제외
     android-tools  # adb/fastboot (Oracle 불필요)
-    mermaid-cli    # nodejs transitive (다이어그램 렌더)
+    mermaid-cli    # Mermaid diagrams (mmdc)
+    d2             # D2 diagrams
     jira-cli-go    # CLI (Oracle 호스트에서 쓰지 않음)
     remmina        # GUI RDP/VNC/SSH client
     freerdp        # Command-line RDP client
