@@ -1,7 +1,6 @@
-{ lib, pkgs, currentSystemName, ... }:
+{ lib, pkgs, ... }:
 
 let
-  daq = currentSystemName == "laptop";
   bindS3Uart = pkgs.writeShellScript "bind-s3-uart" ''
     set -eu
     ${pkgs.kmod}/bin/modprobe cp210x
@@ -15,7 +14,7 @@ in {
     libusb1
     # Prefer this interpreter over the plain Python in machines/shared.nix.
     (lib.hiPrio (python3.withPackages (ps: with ps;
-      [ pyusb ] ++ lib.optionals daq [ numpy scipy pyarrow pyserial ])))
+      [ pyusb numpy scipy pyarrow pyserial ])))
   ];
 
   # Grant the active local session access to ST-LINK/V2 without sudo.
@@ -29,12 +28,12 @@ in {
       ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="11ca", ATTR{idProduct}=="0205", RUN+="${bindS3Uart}"
       SUBSYSTEM=="tty", KERNEL=="ttyUSB*", ATTRS{idVendor}=="11ca", ATTRS{idProduct}=="0205", TAG+="uaccess"
     '')
-    # Keep this DAQ awake on both embedded hosts, including hosts without TLP.
+    # Keep this DAQ awake on every embedded host, including hosts without TLP.
     # Run after TLP's 85-tlp.rules on USB enumeration.
     (pkgs.writeTextDir "lib/udev/rules.d/90-embedded-daq-power.rules" ''
       ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1ced", ATTR{idProduct}=="1002", TEST=="power/control", ATTR{power/control}="on"
     '')
-    # Grant the active local session access on both embedded hosts.
+    # Grant the active local session access on every embedded host.
     (pkgs.writeTextDir "lib/udev/rules.d/70-embedded-daq.rules" ''
       SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1ced", ATTR{idProduct}=="1002", TAG+="uaccess"
     '')

@@ -3,7 +3,7 @@
 { config, lib, pkgs, currentSystemName ? "thinkpad", ... }:
 
 let
-  isHeadless = builtins.elem currentSystemName [ "oracle" "nuc" ];
+  isHeadless = builtins.elem currentSystemName [ "oracle" ];
 in {
   # Desktop에서만 GTK 설정
   gtk = lib.mkIf (!isHeadless) {

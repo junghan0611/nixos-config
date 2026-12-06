@@ -229,7 +229,7 @@ in {
     # zigbee and matter
     zigbee2mqtt
     python-matter-server
-  ]) ++ (lib.optionals (isLinux && builtins.elem currentSystemName [ "thinkpad" "cyborg" "laptop" ]) [
+  ]) ++ (lib.optionals (isLinux && builtins.elem currentSystemName [ "thinkpad" "cyborg" "laptop" "nuc"]) [
     # 공식 ChatGPT Linux 프리뷰. 26.05 동명 패키지는 Darwin 전용이므로
     # 기존 고정 스냅샷을 재사용한다. 앱 내장 Codex를 보존하고 전역 CLI는 바꾸지 않는다.
     ((import inputs.nixpkgs-ghostty {
@@ -239,7 +239,7 @@ in {
   ]) ++ (lib.optionals isLinux [
     # Shared terminal core (also supplies hc), independent of the desktop pin.
     inputs.nixpkgs-herdr-core.legacyPackages.${pkgs.stdenv.hostPlatform.system}.herdr-core
-  ]) ++ (lib.optionals (isLinux && builtins.elem currentSystemName [ "thinkpad" "oracle" "cyborg" "laptop" ]) (
+  ]) ++ (lib.optionals (isLinux && builtins.elem currentSystemName [ "thinkpad" "oracle" "cyborg" "laptop" "nuc" ]) (
     # 데스크톱 앱은 자체 pin의 core를 사용한다. Oracle은 xrdp 작업실용.
     with inputs.nixpkgs-herdr-desktop.legacyPackages.${pkgs.stdenv.hostPlatform.system}; [
       herdr-desktop

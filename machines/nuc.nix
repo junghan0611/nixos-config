@@ -3,6 +3,7 @@
 {
   imports = [
     ./shared.nix
+    ../modules/embedded.nix
     # Import the existing hardware configuration
     ../hosts/nuc/hardware-configuration.nix
     # Note: disk-config.nix is only needed for fresh installations with disko
@@ -11,6 +12,8 @@
 
   # NUC specific configuration
   networking.hostName = "nuc";
+  services.openssh.settings.PasswordAuthentication = lib.mkForce false;
+  services.openssh.settings.KbdInteractiveAuthentication = lib.mkForce false;
   # Keep i3 as the default; use XFCE as the alternate boot entry.
   specialisation = lib.mkForce {
     xfce.configuration = {
@@ -62,11 +65,23 @@
     ];
   };
 
+  services.xserver = {
+    autoRepeatDelay = 500;
+    autoRepeatInterval = 30;
+  };
+
+  programs.java = { enable = true; package = pkgs.jdk17; };
+
   # NUC-specific packages
   environment.systemPackages = with pkgs; [
     intel-gpu-tools
     powertop
     thermald
+    pavucontrol      # GUI volume control
+    pulseaudio       # Provides pactl command for PipeWire
+    net-tools        # ifconfig, netstat, etc.
+    gerbv
+    poppler-utils
   ];
 
   # Enable thermald for Intel CPU thermal management
