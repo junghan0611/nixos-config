@@ -588,9 +588,9 @@ in {
       # Startup applications
       #---------------------------------------------------------------------
       startup = [
-        # Power management
-        { command = "${pkgs.xset}/bin/xset s 10800 10800"; notification = false; }
-        { command = "${pkgs.xset}/bin/xset dpms 0 0 18000"; notification = false; }
+        # Keep the laptop display awake; manual and suspend locking still work.
+        { command = "${pkgs.xset}/bin/xset ${if currentSystemName == "laptop" then "s off" else "s 10800 10800"}"; notification = false; }
+        { command = "${pkgs.xset}/bin/xset ${if currentSystemName == "laptop" then "-dpms" else "dpms 0 0 18000"}"; notification = false; }
 
         # Lock screen setup
         { command = "${pkgs.xss-lock}/bin/xss-lock --transfer-sleep-lock -- ${pkgs.i3lock}/bin/i3lock --nofork"; notification = false; }
