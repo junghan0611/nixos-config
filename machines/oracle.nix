@@ -220,6 +220,11 @@ in
           command = "/run/current-system/sw/bin/nix-store";
           options = [ "NOPASSWD" ];
         }
+        # Exact tailnet-only OpenClaw route; no Funnel or general Tailscale admin.
+        {
+          command = "/run/current-system/sw/bin/tailscale serve --bg --yes --https=443 http\\://127.0.0.1\\:18790";
+          options = [ "NOPASSWD" ];
+        }
         # 읽기 전용 audit 질의만. wrapper 내부가 조회 6종으로 고정하므로
         # 규칙 삭제(-D)·감사 비활성(-e 0) 경로는 열리지 않는다.
         {

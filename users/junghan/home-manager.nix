@@ -239,8 +239,8 @@ in {
   ]) ++ (lib.optionals isLinux [
     # Shared terminal core (also supplies hc), independent of the desktop pin.
     inputs.nixpkgs-herdr-core.legacyPackages.${pkgs.stdenv.hostPlatform.system}.herdr-core
-  ]) ++ (lib.optionals (isLinux && builtins.elem currentSystemName [ "thinkpad" "oracle" "cyborg" "laptop" "nuc" ]) (
-    # 데스크톱 앱은 자체 pin의 core를 사용한다. Oracle은 xrdp 작업실용.
+  ]) ++ (lib.optionals (isLinux && builtins.elem currentSystemName [ "thinkpad" "cyborg" "laptop" "nuc" ]) (
+    # 데스크톱 앱은 GUI 기기에만 둔다. Oracle은 공유 herdr-core/hc만 사용한다.
     with inputs.nixpkgs-herdr-desktop.legacyPackages.${pkgs.stdenv.hostPlatform.system}; [
       herdr-desktop
     ]
