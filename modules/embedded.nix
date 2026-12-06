@@ -34,7 +34,7 @@ in {
     (pkgs.writeTextDir "lib/udev/rules.d/90-embedded-daq-power.rules" ''
       ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1ced", ATTR{idProduct}=="1002", TEST=="power/control", ATTR{power/control}="on"
     '')
-  ] ++ lib.optionals daq [
+    # Grant the active local session access on both embedded hosts.
     (pkgs.writeTextDir "lib/udev/rules.d/70-embedded-daq.rules" ''
       SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1ced", ATTR{idProduct}=="1002", TAG+="uaccess"
     '')
