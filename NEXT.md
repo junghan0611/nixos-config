@@ -27,6 +27,12 @@
 #14 Oracle RDP는 별도 레인이다. 구성·사용법은 [ORACLE.md §5.5](ORACLE.md#55-공유-gui-작업실--rdp-14), 남은 것은 아래 §#14.
 Oracle 계획 재부팅은 11-04 읽기 전용 사전점검까지 하고 보류했다 — 아래 §Oracle 계획 재부팅.
 
+## NixOS 26.11 이관 — 조사 완료, 시작 승인 대기
+
+- 다음: GLG가 재개하면 [nixpkgs-audit](.claude/skills/nixpkgs-audit/SKILL.md)로 활성 리포·실현된 closure를 다시 확인하고, 공개 26.11 rev를 고정해 첫 이관 대상만 고른다. 업무 리포 후보와 기존 실측은 작업 기기의 로컬 감사 기준선에만 둔다.
+- 시스템은 nixpkgs와 Home Manager만 올린 후보로 Cyborg부터 검증한다. 빌드 시간 확보 후 시작하고 기존 부팅 세대와 `stateVersion`을 유지한다. 다른 호스트는 순차 적용, Oracle은 별도 운영 승인.
+- 가든 빌드에서 25.11 핀이 실제로 쓰이는 경로를 확인한다. 미사용 zmx 제거와 기본 Emacs·Python·Node 정렬은 별도 검증 항목. 일괄 lock 변경·담당자 호출·빌드·switch는 시작하지 않는다.
+
 ## 추가 사용자 초안 검토
 
 - [ ] `docs/additional-users.md`와 `tests/additional-users.nix`의 비활성 초안을 GLG가 검토한다. 운영자 교체와 실제 계정 생성·switch는 별도 승인이다.

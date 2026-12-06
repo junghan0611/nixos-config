@@ -1,0 +1,25 @@
+{
+ "nodes": {
+  "root": {
+   "inputs": {
+    "nixpkgs": "nixpkgs"
+   }
+  },
+  "nixpkgs": {
+   "original": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "ref": "nixos-00.05"
+   },
+   "locked": {
+    "type": "github",
+    "repo": "nixpkgs",
+    "rev": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "lastModified": 1
+   }
+  }
+ },
+ "root": "root",
+ "version": 7
+}

@@ -1,0 +1,53 @@
+{
+ "nodes": {
+  "root": {
+   "inputs": {
+    "nixpkgs": [
+     "vendor",
+     "nixpkgs"
+    ],
+    "vendor": "vendor",
+    "extra": "nixpkgs_2"
+   }
+  },
+  "vendor": {
+   "inputs": {
+    "nixpkgs": "nixpkgs"
+   },
+   "original": {
+    "type": "github",
+    "repo": "vendor"
+   }
+  },
+  "nixpkgs": {
+   "original": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "ref": "nixos-00.05"
+   },
+   "locked": {
+    "type": "github",
+    "repo": "nixpkgs",
+    "rev": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "lastModified": 1
+   }
+  },
+  "nixpkgs_2": {
+   "original": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "locked": {
+    "type": "github",
+    "repo": "nixpkgs",
+    "rev": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "lastModified": 1
+   }
+  }
+ },
+ "root": "root",
+ "version": 7
+}
