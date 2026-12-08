@@ -24,7 +24,6 @@
 
   # Boot configuration specific to NUC
   boot = {
-    initrd.systemd.enable = true;
     kernelParams = [ "nls=utf8" ];
   };
 

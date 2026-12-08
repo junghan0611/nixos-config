@@ -385,9 +385,6 @@ in {
           "${mod}+Shift+Tab" = "workspace prev_on_output";
           "${mod}+Shift+d" = "exec ${pkgs.rofi}/bin/rofi -show run -font '${fontName} ${toString fontSize}'";
 
-          # Password manager (rofi-pass)
-          "${mod}+p" = "exec ${pkgs.rofi-pass}/bin/rofi-pass -font '${fontName} ${toString fontSize}'";
-
           # Edit input field with Emacs
           "${mod}+i" = "exec edit-input";
 

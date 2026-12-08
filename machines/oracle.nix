@@ -68,7 +68,6 @@ in
 
   # Boot configuration for Oracle Cloud ARM VM
   boot = {
-    initrd.systemd.enable = true;
     kernelParams = [
       "nls=utf8"
       "console=tty1"
@@ -282,9 +281,7 @@ in
   # 200M이 아니라 1G인 이유: 2026-09-01 uid-wide SIGTERM 사건을 밝힌 게 저널
   # 히스토리였다. 200M이면 그 추적이 불가능했다. 감사 로그(64MiB 상한)와 저널이
   # 사후 분석의 두 축이므로 저널에는 몇 주치 여유를 남긴다.
-  services.journald.extraConfig = ''
-    SystemMaxUse=1G
-  '';
+  services.journald.settings.Journal.SystemMaxUse = "1G";
 
   # emacs 소켓 디렉토리를 docker보다 먼저, junghan 소유로 만들어 둔다.
   #

@@ -43,6 +43,14 @@ in assert !(builtins.hasAttr user additionalUsers); systemFunc rec {
           (final: prev: {
             ghostty = inputs.nixpkgs-ghostty.legacyPackages.${system}.ghostty;
           })
+        ] ++ nixpkgs.lib.optionals (builtins.elem name [ "nuc" "cyborg" ]) [
+          # 26.11 marks GTK2 broken. Keep just the existing Gerber viewer on
+          # an already locked package set until a supported viewer replaces it.
+          (final: prev: { gerbv = inputs.nixpkgs-ghostty.legacyPackages.${system}.gerbv; })
+        ] ++ nixpkgs.lib.optionals (name == "oracle") [
+          # The 26.11 git-annex release pulls in a Haskell blake3 build
+          # unavailable on aarch64. Retire this exception when it evaluates there.
+          (final: prev: { git-annex = inputs.nixpkgs-ghostty.legacyPackages.${system}.git-annex; })
         ];
     }
 

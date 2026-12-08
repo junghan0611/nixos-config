@@ -55,7 +55,7 @@ in {
   # Emacs dependencies
   home.packages = with pkgs; [
     # Spell checking
-    (aspellWithDicts (dicts: with dicts; [ en en-computers ]))
+    (aspellWithDicts (dicts: [ dicts.en ]))
     ispell
 
     enchant

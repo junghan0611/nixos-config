@@ -31,7 +31,6 @@ in
 
   # Boot configuration
   boot = {
-    initrd.systemd.enable = true;
     kernelParams = [ "nls=utf8" ];
   };
 

@@ -2,7 +2,7 @@
   description = "Junghan's NixOS configurations";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # Disk management
     disko = {
@@ -12,7 +12,7 @@
 
     # Home Manager for user environment management
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -131,6 +131,11 @@
       };
 
       cyborg = mkSystem "cyborg" {
+        system = "x86_64-linux";
+        user = "junghan";
+      };
+
+      tower = mkSystem "tower" {
         system = "x86_64-linux";
         user = "junghan";
       };

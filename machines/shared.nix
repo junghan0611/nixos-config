@@ -145,16 +145,11 @@ in
   services.kmscon = lib.mkIf (!isOracle) {
     enable = true;
     hwRender = true;
-    fonts = [
-      {
-        name = "D2Coding";
-        package = pkgs.d2coding;
-      }
-    ];
-    extraConfig = ''
-      font-size=14
-      xkb-layout=us
-    '';
+    config = {
+      font-name = "D2Coding";
+      font-size = 14;
+      xkb-layout = "us";
+    };
   };
 
   # Fallback console settings (used when kmscon is not available) — Oracle headless 제외

@@ -12,7 +12,6 @@
   users.users.junghan.initialPassword = lib.mkForce null;
   services.openssh.settings.PasswordAuthentication = lib.mkForce false;
   services.openssh.settings.KbdInteractiveAuthentication = lib.mkForce false;
-  boot.initrd.systemd.enable = true;
   boot.kernelParams = [ "nls=utf8" ];
 
   # Headroom for CUDA builds on the 16 GB model; keep build parallelism limited.

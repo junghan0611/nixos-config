@@ -48,7 +48,6 @@
 
   # Boot configuration
   boot = {
-    initrd.systemd.enable = true;
     kernelParams = [
       "nls=utf8"
       # AMD-specific optimizations

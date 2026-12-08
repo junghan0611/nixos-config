@@ -205,7 +205,6 @@
 
     # Wallpaper
     feh
-    nitrogen
 
     # Lock screen
     xss-lock
