@@ -10,7 +10,7 @@ The premise is larger than putting an agent in a disposable virtual machine. The
 
 ## What this repository owns
 
-- **Human and agent machines:** four NixOS profiles spanning desktops and a cloud VM, with shared foundations and explicit differences.
+- **Human and agent machines:** six NixOS host profiles spanning personal workstations, a home server, and a cloud VM, with shared foundations and explicit hardware differences.
 - **Oracle host continuity:** shared Node/npm and PATH, SSH and networking, host-side service recovery, and the preservation boundary for the former Docker OpenClaw deployment.
 - **User environment:** home-manager modules for i3wm, shells, terminals, Doom Emacs integration, fonts, and language tooling.
 - **Package policy:** Nix first; one explicit list for tools that must live outside Nix; per-repository devShells for project-specific versions.
@@ -39,7 +39,7 @@ Runtime procedures and private records stay with their owners. For the host/runt
 
 ## Current baseline
 
-The flake follows **NixOS 26.05** and **home-manager release-26.05**, pinned by `flake.lock`. Narrow overlays supply packages whose requirements exceed the stable channel, with reasons and retirement conditions documented beside the declarations. The configured Emacs package is **31.1**; deployed generations still need verification on each host.
+The flake follows **NixOS 26.11** and **Home Manager release-26.11**, pinned by `flake.lock`. Emacs **31.1** comes from the stable package set. Narrow exceptions are documented next to their declarations. The NixOS and Home Manager `stateVersion` settings are independent of the release channel.
 
 | Flake profile | Architecture | Role |
 |---|---|---|
@@ -47,15 +47,20 @@ The flake follows **NixOS 26.05** and **home-manager release-26.05**, pinned by 
 | `nuc` | x86_64-linux | Home server |
 | `laptop` | x86_64-linux | Personal desktop environment |
 | `thinkpad` | x86_64-linux | Mobile development environment |
+| `cyborg` | x86_64-linux | NVIDIA development workstation and local CUDA Ollama |
+| `tower` | x86_64-linux | Repurposed desktop and local development host |
 
-These names are flake selectors. A shared module is not evidence that every host has already switched to the same generation.
+These names are host flake selectors. `cyborg-iso` is a separate installer output, not an installed host profile. A shared module is not evidence that every host has switched to the same generation.
 
 ### Desktop and development
 
 - **i3wm** with home-manager-managed keybindings, py3status, dunst, picom, and rofi; GNOME is an alternative specialisation.
 - **Doom Emacs integration:** package selection, launchers, daemon-related configuration, and Org clock integration with the desktop. Editor behavior remains in the separate editor repository.
 - **Language modules:** Python, Nix, C/C++, LaTeX, Shell, and Elisp, alongside Git and CLI tooling.
-- **Optional local AI:** Ollama/Vulkan remains available in the mobile profile but does not auto-start. See [THINKPAD.md](THINKPAD.md) before enabling it.
+- **Local AI:** Cyborg starts CUDA Ollama on its local endpoint; ThinkPad's optional Vulkan service does not auto-start. See [CYBORG.md](CYBORG.md) and [THINKPAD.md](THINKPAD.md).
+- **Embedded tools:** NUC, laptop, Cyborg, and Tower share the ST-LINK, OpenOCD, esptool, and USB access module.
+- **Archives:** Xarchiver handles common archive types in the i3 profiles without taking over PDFs or comic-book archives.
+- **Herdr:** GUI users can run [`scripts/herdr-app-nixos.sh`](scripts/herdr-app-nixos.sh) without sudo to install or update the official App and Core, adapt the App for NixOS, and register its desktop launcher. Herdr is not installed by the system or Home Manager.
 
 **Official ChatGPT Linux preview** is packaged from OpenAI's Debian distribution for the `thinkpad` profile only; other desktop profiles and the headless host do not install it. Home Manager reuses the dedicated pinned nixpkgs snapshot and preserves the app's bundled Codex instead of replacing the global Codex CLI. NixOS is not an officially supported upstream distribution.
 
@@ -70,6 +75,8 @@ The app and CLI share `~/.codex` by operator choice: separate executables do not
 | 3 | A consuming repository's flake/devShell | Project-specific versions, still supplied through Nix |
 
 Do not install a second global pnpm or use Corepack to compete with the Nix-provided version. The shared pnpm policy and PATH live in [`users/junghan/modules/shell.nix`](users/junghan/modules/shell.nix). A project that genuinely needs a different version should isolate it in its devShell.
+
+Use the [manual nixpkgs audit](.claude/skills/nixpkgs-audit/SKILL.md) before aligning active project flakes. It distinguishes lock differences from duplicate packages in realised closures and does not rewrite project locks.
 
 A `broken` package marker is a reason to investigate, not automatically to bypass Nix. Any local exception must state the broken path, the permitted use, and when the exception can be removed; the Datasette overlay in `flake.nix` is one such scoped exception.
 
@@ -132,7 +139,7 @@ The repository-local **[oracle-reboot skill](.claude/skills/oracle-reboot/SKILL.
 
 Nix target evaluation remains opt-in; even offline evaluation can write input sources and caches. Oracle journal retention and known Emacs temporary paths are preserved, but these exclusions are not a general active-use detector. A timed-out uninstall or startup wait is not permission to replay the mutation: inspect its actual processes, state, and receipts first. Postboot verification preserves deliberate provider pauses and distinguishes late recovery from an unresolved startup cause, without spending a model turn to test it.
 
-**Menu behavior change on all four profiles:** opening `run.sh` no longer clears the GitHub SSH control socket. Choose **g** explicitly when that repair is needed. Other hosts retain their existing **d** disk-inspection path.
+**Menu behavior:** opening `run.sh` no longer clears the GitHub SSH control socket. Choose **g** explicitly when that repair is needed. Other hosts retain their existing **d** disk-inspection path.
 
 ## Layout
 

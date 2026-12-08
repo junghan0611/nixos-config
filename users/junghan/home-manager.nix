@@ -106,7 +106,6 @@ in {
     bun             # JavaScript runtime
     zig
     zls
-    zmx             # terminal session persistence (unstable 0.7.0; 26.05 미등록)
     go
     gopls
     clojure

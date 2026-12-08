@@ -27,11 +27,11 @@
 #14 Oracle RDP는 별도 레인이다. 구성·사용법은 [ORACLE.md §5.5](ORACLE.md#55-공유-gui-작업실--rdp-14), 남은 것은 아래 §#14.
 Oracle 계획 재부팅은 11-04 읽기 전용 사전점검까지 하고 보류했다 — 아래 §Oracle 계획 재부팅.
 
-## NixOS 26.11 이관 — Tower 실기 통과, NUC 다음
+## NixOS 26.11 후속 검증
 
-- 다음: GLG가 NUC에서 새 세대를 빌드·적용한 뒤 재부팅, SSH/Tailscale, 디스크·swap과 서비스 상태를 확인한다. 기존 26.05 부트 세대와 `stateVersion` 유지.
-- Cyborg는 NUC 검증 뒤 별도 빌드 시간 확보. 사전 dry-run은 585개 빌드·8.9GiB 다운로드 예상(CUDA/Ollama 포함). 적용 후 VMD/NVMe·NVIDIA·Ollama 확인. 나머지 순차 적용, Oracle은 별도 운영 승인.
-- 리포 핀은 [nixpkgs-audit](.claude/skills/nixpkgs-audit/SKILL.md)로 재측정한 뒤 선택 적용. 가든의 25.11 실사용 경로, zmx 제거와 기본 Emacs·Python·Node 정렬은 별도 검증. Tower 폴더 이관은 용량 측정과 dry-run 후 별도 진행.
+- 다음: ThinkPad 실제 적용 상태 확인. Cyborg는 GPU 추론과 suspend/resume 뒤 NVMe를 확인하고, 다음 변경 전에 CUDA 캐시 적중과 빌드 부담을 측정한다. 기존 복귀 세대와 `stateVersion` 유지.
+- Oracle은 후속 운영 상태를 별도 유지보수 절차에서 확인한다. NUC의 `/nix` 이관은 보류하고 다음 큰 전환 전 용량을 재측정한다. Tower 폴더 이관은 용량 측정과 dry-run 후 별도 진행.
+- 리포 핀은 [nixpkgs-audit](.claude/skills/nixpkgs-audit/SKILL.md)로 재측정한 뒤 선택 적용. 남은 프로젝트 핀과 TDLib·Herdr 관련 예외는 검증 없이 일괄 변경하지 않는다.
 
 ## 추가 사용자 초안 검토
 

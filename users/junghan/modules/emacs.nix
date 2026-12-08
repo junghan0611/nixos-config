@@ -17,8 +17,7 @@ in {
   # - 전 디바이스 (oracle/nuc/laptop/thinkpad/cyborg): emacs-gtk (GTK3 + X11) — 마우스 커서, 파일 다이얼로그, context-menu가 GTK 테마 따름
   # - headless 목록(isHeadless)에 든 호스트만 emacs-nox — 현재 없음
   # - emacs-pgtk는 Wayland용이라 i3wm(X11)에서는 gtk가 적합
-  # - 2026-09-02부터 emacs-gtk/emacs-nox 는 flake.nix 오버레이에서 unstable
-  #   emacs31-gtk3 / emacs31-nox 로 잡힌다 (26.05는 30.2에 멈춰 있음)
+  # - flake.nix 오버레이는 26.11의 emacs31-gtk3 / emacs31-nox를 선택한다.
   programs.emacs = {
     enable = true;
     package = emacsPackage;

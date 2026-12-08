@@ -9,6 +9,14 @@
 
 ## Unreleased
 
+## v2026.12.8 — NixOS 26.11 and Tower
+
+- Moved the shared baseline to NixOS and Home Manager 26.11 without changing the state-version settings. Added Tower as a local host, preserving its existing installation and provisioning a 16 GiB swapfile. Tower and Cyborg were checked after reboot; the operator also confirmed the NUC, laptop, and Oracle upgrades. ThinkPad deployment status remains to be checked.
+- Migrated 26.11 console, initrd, journald, and desktop configuration. Emacs 31.1 now comes from the stable package set; the unused zmx declaration was removed. Oracle retains a scoped ARM git-annex fallback and omits Enca on ARM after a build failure.
+- Added Cyborg CUDA Ollama at boot, conservative rebuild limits, and 32 GiB swap. Shared embedded tools and USB access cover ST-LINK, PyUSB, esptool, the S3 UART, and DEWE-43A on the relevant development hosts; Tower now imports the same module.
+- Removed Nix-managed Herdr App/Core and gerbv. Added the official Herdr installer and NixOS App adaptation command. Added Xarchiver MIME defaults, tmux window naming, Ghostty-to-tmux scroll key passthrough, and the D2 diagram CLI.
+- Added the manual nixpkgs audit skill for lock and closure inspection. Local deep cleanup now protects current and booted system generations in its count-based pruning pass. Updated Oracle reboot and cleanup gates; native OpenClaw runtime operations remain with their owner.
+
 ## v2026.11.25-openclaw.2 — OpenClaw 기억 색인 BGE-M3 전환
 
 ### OpenClaw memory search: Qwen 4096d → BGE-M3 1024d
