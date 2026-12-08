@@ -341,7 +341,6 @@ in
     file
     less
     libiconv
-    enca
 
     # For X11
     (writeShellScriptBin "xrandr-auto" ''
@@ -349,6 +348,7 @@ in
     '')
   ] ++ lib.optionals (!isOracle) [
     # Oracle(헤드리스, 저장공간 민감)에서는 제외
+    enca           # 26.11 Oracle AArch64 빌드는 configure 링크 실패; 다른 호스트 유지
     android-tools  # adb/fastboot (Oracle 불필요)
     mermaid-cli    # Mermaid diagrams (mmdc)
     d2             # D2 diagrams
