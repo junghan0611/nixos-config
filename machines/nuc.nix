@@ -79,7 +79,6 @@
     pavucontrol      # GUI volume control
     pulseaudio       # Provides pactl command for PipeWire
     net-tools        # ifconfig, netstat, etc.
-    gerbv
     poppler-utils
   ];
 

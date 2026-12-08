@@ -236,15 +236,7 @@ in {
       system = pkgs.stdenv.hostPlatform.system;
       config.allowUnfreePredicate = pkg: lib.getName pkg == "chatgpt";
     }).chatgpt.override { codex = null; })
-  ]) ++ (lib.optionals isLinux [
-    # Shared terminal core (also supplies hc), independent of the desktop pin.
-    inputs.nixpkgs-herdr-core.legacyPackages.${pkgs.stdenv.hostPlatform.system}.herdr-core
-  ]) ++ (lib.optionals (isLinux && builtins.elem currentSystemName [ "thinkpad" "cyborg" "laptop" "nuc" ]) (
-    # 데스크톱 앱은 GUI 기기에만 둔다. Oracle은 공유 herdr-core/hc만 사용한다.
-    with inputs.nixpkgs-herdr-desktop.legacyPackages.${pkgs.stdenv.hostPlatform.system}; [
-      herdr-desktop
-    ]
-  ));
+  ]);
 
   #---------------------------------------------------------------------
   # Dotfiles

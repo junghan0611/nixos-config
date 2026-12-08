@@ -28,10 +28,6 @@
 
     # Retain the existing laptop Teams package pin during desktop-only updates.
     nixpkgs-herdr.url = "github:NixOS/nixpkgs/d5cc6833999746cffdfe0598f7bc801a57b887a9";
-    # Desktop 0.1.15 with its bundled core; independent of the standalone hc pin.
-    nixpkgs-herdr-desktop.url = "github:NixOS/nixpkgs/e713fda5ec9fad59317d86214b1ee646a11896ea";
-    # Follow unstable when refreshing this input in flake.lock.
-    nixpkgs-herdr-core.url = "github:NixOS/nixpkgs/nixos-unstable";
   };
 
   outputs = { self, nixpkgs, disko, home-manager, ... }@inputs:
