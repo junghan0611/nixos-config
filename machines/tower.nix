@@ -1,6 +1,10 @@
 { lib, pkgs, ... }:
 {
-  imports = [ ./shared.nix ../hosts/tower/hardware-configuration.nix ];
+  imports = [
+    ./shared.nix
+    ../hosts/tower/hardware-configuration.nix
+    ../modules/embedded.nix
+  ];
 
   networking.hostName = "tower";
   specialisation = lib.mkForce { };
