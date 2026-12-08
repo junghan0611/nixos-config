@@ -214,7 +214,21 @@
 
     # File manager — pcmanfm (가벼운 폴백, 유지)
     pcmanfm
+    xarchiver
   ];
+
+  # Archive defaults for both file managers; users can still override them.
+  xdg.mime.defaultApplications = lib.genAttrs [
+    "application/zip"
+    "application/x-tar"
+    "application/x-compressed-tar"
+    "application/x-bzip2-compressed-tar"
+    "application/x-xz-compressed-tar"
+    "application/x-zstd-compressed-tar"
+    "application/x-7z-compressed"
+    "application/vnd.rar"
+    "application/x-rar"
+  ] (_: [ "xarchiver.desktop" ]);
 
   # File manager — Thunar (XFCE) 주력 (2026-05-31). pcmanfm 과 공존.
   # programs.thunar 가 thunar 패키지 + 플러그인 통합을 끌어온다.
