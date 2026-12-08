@@ -127,7 +127,7 @@ show_menu() {
     echo ""
     echo -e "  ${YELLOW}Cleanup${NC}"
     echo "    c) Cleanup safe (GC·임시 캐시 — 세대·전체 대상 승인 필요)"
-    echo "    C) Cleanup deep (+ repo 빌드 캐시 + optimise + 브라우저/툴, docker·pnpm 선택)"
+    echo "    C) Cleanup deep (+ 세대 최근 2개만 + repo 빌드 캐시 + optimise + 브라우저/툴, docker·pnpm 선택)"
     echo "    d) Disk usage (Oracle: 유지보수 사전 점검·영수증 보존)"
     echo ""
     echo "    0) Exit"

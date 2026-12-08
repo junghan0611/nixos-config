@@ -15,8 +15,12 @@
 #
 # 레벨:
 #   safe — 재생성/재다운로드만 필요한 것. 작업 손실 없음.
-#   deep — safe + store optimise + repo 빌드 캐시 + 브라우저/툴 캐시.
+#   deep — safe + 세대 개수 정리 + store optimise + repo 빌드 캐시 + 브라우저/툴 캐시.
 #          빌드 캐시가 날아가므로 다음 빌드가 느려진다.
+#
+# 세대 개수 정리(deep): 나이 기반 GC만으로는 업그레이드 직전 며칠 사이 쌓인
+# 세대를 못 지운다(전부 GC_RETAIN 안쪽). deep은 system·home-manager 프로필을
+# 최근 GEN_KEEP개만 남긴다. 현재/부팅 중 세대는 번호와 무관하게 항상 보존.
 #
 # opt-in (기본 제외 — 이유가 있다):
 #   --with-pnpm   pnpm store prune. store는 repo node_modules와 하드링크라
@@ -66,15 +70,16 @@ fi
 # GC_RETAIN: nix 세대 보존 기간. oracle은 봇 런타임이라 롤백 여지를 길게 둔다.
 # GUI_CACHE: 휴지통 + 브라우저 캐시 (headless에는 없음)
 # REPO_CACHE: ~/repos 하위 빌드 캐시 (.zig-cache/.direnv/result)
+# GEN_KEEP: deep에서 남길 최근 세대 수. 0이면 개수 정리를 하지 않는다(oracle).
 case "$DEVICE" in
     oracle)
-        GC_RETAIN=14; GUI_CACHE=false; REPO_CACHE=false
+        GEN_KEEP=0; GC_RETAIN=14; GUI_CACHE=false; REPO_CACHE=false
         DEVICE_NOTE="OpenClaw 런타임 호스트 — GC 보존 14일, docker는 수동 확인" ;;
     nuc)
-        GC_RETAIN=7;  GUI_CACHE=false; REPO_CACHE=true
+        GEN_KEEP=2; GC_RETAIN=7;  GUI_CACHE=false; REPO_CACHE=true
         DEVICE_NOTE="홈서버 — headless, repo 빌드 캐시 정리 대상" ;;
     laptop|thinkpad|cyborg)
-        GC_RETAIN=7;  GUI_CACHE=true;  REPO_CACHE=true
+        GEN_KEEP=2; GC_RETAIN=7;  GUI_CACHE=true;  REPO_CACHE=true
         DEVICE_NOTE="GUI 디바이스 — 휴지통·브라우저·repo 빌드 캐시가 용량의 대부분" ;;
     *)
         error "알 수 없는 디바이스: $DEVICE (유효: oracle nuc laptop thinkpad cyborg)"; exit 1 ;;
@@ -114,6 +119,25 @@ run() {
     if $DRY_RUN; then echo "    \$ $* (dry-run)"; else eval "$@"; fi
 }
 
+# 지울 system 세대 번호: 최근 GEN_KEEP개 밖이면서 현재/부팅 세대가 아닌 것.
+SYS_PROFILE=/nix/var/nix/profiles/system
+HM_PROFILE="$HOME/.local/state/nix/profiles/home-manager"
+old_system_gens() {
+    local keep_from protect=() l n
+    for l in /run/current-system /run/booted-system "$SYS_PROFILE"; do
+        [[ -e "$l" ]] && protect+=("$(readlink -f "$l")")
+    done
+    mapfile -t nums < <(ls -d "$SYS_PROFILE"-*-link 2>/dev/null \
+        | sed -E 's/.*-([0-9]+)-link$/\1/' | sort -n)
+    (( ${#nums[@]} > GEN_KEEP )) || return 0
+    keep_from=${nums[$(( ${#nums[@]} - GEN_KEEP ))]}
+    for n in "${nums[@]}"; do
+        (( n < keep_from )) || continue
+        [[ " ${protect[*]} " == *" $(readlink -f "$SYS_PROFILE-$n-link") "* ]] && continue
+        echo "$n"
+    done
+}
+
 # ── 브리핑 ─────────────────────────────────────────────────────────────
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -126,6 +150,11 @@ echo ""
 echo "  대상:"
 [[ "$LEVEL" == "deep" ]] && $REPO_CACHE && \
 echo "    0. repo 빌드 캐시 — .zig-cache / .direnv / result (GC root 해제)"
+if [[ "$LEVEL" == "deep" ]] && (( GEN_KEEP > 0 )); then
+    OLD_GENS=$(old_system_gens | tr '\n' ' ')
+    echo "    0b. 세대 개수 정리 — system·home-manager 최근 ${GEN_KEEP}개만 남김"
+    echo "        system 삭제 대상: ${OLD_GENS:-없음}"
+fi
 echo "    1. nix GC — ${GC_RETAIN}일 이상 오래된 세대 + dead path"
 echo "    2. /tmp — 7일 이상 방치된 작업 디렉토리"
 echo "    3. 에이전트 스크래치패드 — 3일 이상"
@@ -148,6 +177,8 @@ $WITH_PNPM   || echo -e "    ${YELLOW}제외${NC}: pnpm store (--with-pnpm 로 �
 $WITH_DOCKER || echo -e "    ${YELLOW}제외${NC}: docker (--with-docker 로 활성화)"
 warn "실행 모드는 위 전체 묶음을 처리합니다. 부분 승인에는 개별 명령을 사용하세요."
 warn "나이 기반 GC는 사용 가능한 이전 세대 보존을 보장하지 않습니다. 프로필부터 확인하세요."
+[[ "$LEVEL" == "deep" ]] && (( GEN_KEEP > 0 )) && \
+warn "deep은 최근 ${GEN_KEEP}개 밖의 세대를 지웁니다. 롤백 가능한 세대가 그만큼 줄어듭니다."
 echo ""
 
 if ! $DRY_RUN && ! $ASSUME_YES; then
@@ -169,10 +200,35 @@ if [[ "$LEVEL" == "deep" ]] && $REPO_CACHE; then
     run "find '$HOME/repos' -maxdepth 3 -name result -type l -delete 2>/dev/null; true"
 fi
 
+# ── 0b. 세대 개수 정리 (deep) ──────────────────────────────────────────
+# GC보다 먼저: 세대 링크가 GC root라 여기서 풀어야 다음 GC가 회수한다.
+if [[ "$LEVEL" == "deep" ]] && (( GEN_KEEP > 0 )); then
+    info "0b. 세대 개수 정리 (최근 ${GEN_KEEP}개 보존)"
+    if [[ $(old_system_gens | tr '\n' ' ') != "$OLD_GENS" ]]; then
+        echo 'system 세대 목록이 바뀌었습니다. 다시 사전 점검하세요.' >&2
+        exit 1
+    fi
+    if [[ -n "${OLD_GENS// /}" ]]; then
+        run "sudo nix-env -p $SYS_PROFILE --delete-generations $OLD_GENS"
+    else
+        echo "    · system — 지울 세대 없음"
+    fi
+    if [[ -e "$HM_PROFILE" ]]; then
+        run "nix-env -p '$HM_PROFILE' --delete-generations +${GEN_KEEP}"
+    fi
+fi
+
 # ── 1. nix GC ──────────────────────────────────────────────────────────
-info "1. nix garbage collection (보존 ${GC_RETAIN}일)"
-run "nix-collect-garbage --delete-older-than ${GC_RETAIN}d 2>&1 | tail -2"
-run "sudo nix-collect-garbage --delete-older-than ${GC_RETAIN}d 2>&1 | tail -2"
+if [[ "$LEVEL" == "deep" ]] && (( GEN_KEEP > 0 )); then
+    # Do not delete additional profile generations after the explicit count-based pass.
+    info '1. nix garbage collection (추가 세대 삭제 없음)'
+    run 'nix-collect-garbage'
+    run 'sudo nix-collect-garbage'
+else
+    info "1. nix garbage collection (보존 ${GC_RETAIN}일)"
+    run "nix-collect-garbage --delete-older-than ${GC_RETAIN}d 2>&1 | tail -2"
+    run "sudo nix-collect-garbage --delete-older-than ${GC_RETAIN}d 2>&1 | tail -2"
+fi
 
 # ── 2. /tmp 오래된 작업 디렉토리 ───────────────────────────────────────
 # /tmp가 tmpfs가 아닌 디바이스에서는 세션 잔해가 영구 누적된다.
