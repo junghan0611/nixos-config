@@ -7,7 +7,18 @@
     enable = true;
 
     profiles = lib.optionalAttrs (currentSystemName == "cyborg") {
-      # Office HDMI: match by port, not by a particular monitor serial.
+      # ThinkVision P24q-20: an EDID match takes precedence over the HDMI fallback.
+      cyborg-thinkvision-qhd = {
+        fingerprint = {
+          eDP-1 = "*";
+          HDMI-1 = "00ffffffffffff0030aef56136394c5a181e010380351e782ee235a75449a2250c5054bdef0081809500b300d1c0d100714f818f0101565e00a0a0a02950302035000f282100001a000000ff00563330355a4c39360a20202020000000fd00304c1e721e000a202020202020000000fc004c454e20503234712d32300a2001b202031cf1490102030413901f1211230907078301000065030c001000011d007251d01e206e2855000f282100001ecc7400a0a0a01e50302035000f282100001a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009f";
+        };
+        config = {
+          HDMI-1 = { enable = true; mode = "2560x1440"; rate = "59.95"; position = "0x0"; };
+          eDP-1 = { enable = true; primary = true; mode = "1920x1080"; rate = "59.97"; position = "0x1440"; };
+        };
+      };
+      # Office HDMI fallback: match by port, not by a particular monitor serial.
       cyborg-office-fhd = {
         fingerprint = { eDP-1 = "*"; HDMI-1 = "*"; };
         config = {
