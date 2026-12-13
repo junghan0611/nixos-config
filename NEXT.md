@@ -152,7 +152,6 @@ Oracle 계획 재부팅은 11-04 읽기 전용 사전점검까지 하고 보류�
 
 ## ChatGPT Linux 프리뷰 — 다음 버전업 때 확인
 
-- 현재 운영 경계는 [README](README.md#desktop-and-development)로 승격했다. 패키지는 literal rev 고정이라 일반 `nix flake update`/switch만으로 오르지 않는다. `nixpkgs-ghostty` rev를 옮길 때 Ghostty도 함께 검수하고, stable이 Linux 패키지를 지원하면 예외 회수를 검토한다.
 - **공유 상태:** 기존 CLI에 문제가 생기면 앱과 공유하는 `~/.codex`의 설정/상태 변화부터 확인한다. 분리나 인증 변경은 별도 판단이며, DB를 직접 수선하지 않는다.
 - **캐시 수명(미측정):** 패키지의 `share/user-tmpfiles.d/chatgpt.conf`가 HM 프로필 경로에서 `systemd-tmpfiles --user`에 잡히는지 확인하지 않았다. 안 잡히면 버전마다 `~/.cache/chatgpt/bundled-plugins-v2/<옛 키>`가 남는다. 자동 삭제로 넓히지 않고 버전업 때 확인한다.
 

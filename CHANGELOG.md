@@ -9,6 +9,12 @@
 
 ## Unreleased
 
+## v2026.12.13 — Desktop input, screenshots, and QHD
+
+- Restored Korean input in ChatGPT Desktop on Cyborg. The app now comes from the host's stable nixpkgs instead of the older Ghostty pin, so its GLib can load the system Fcitx5 GTK module. Verified Fcitx5 registration and Korean input on the running desktop.
+- Added `Super+p` for Flameshot region capture on keyboards without Print Screen. i3 starts its tray service at login, and systemd restarts it on failure. Existing `scrot` shortcuts remain available.
+- Added a Cyborg autorandr profile for the ThinkVision P24q-20. The monitor runs at 2560×1440 above the laptop display, with the existing FHD fallback unchanged.
+
 ## v2026.12.8 — NixOS 26.11 and Tower
 
 - Moved the shared baseline to NixOS and Home Manager 26.11 without changing the state-version settings. Added Tower as a local host, preserving its existing installation and provisioning a 16 GiB swapfile. Tower and Cyborg were checked after reboot; the operator also confirmed the NUC, laptop, and Oracle upgrades. ThinkPad deployment status remains to be checked.

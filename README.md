@@ -60,9 +60,11 @@ These names are host flake selectors. `cyborg-iso` is a separate installer outpu
 - **Local AI:** Cyborg starts CUDA Ollama on its local endpoint; ThinkPad's optional Vulkan service does not auto-start. See [CYBORG.md](CYBORG.md) and [THINKPAD.md](THINKPAD.md).
 - **Embedded tools:** NUC, laptop, Cyborg, and Tower share the ST-LINK, OpenOCD, esptool, and USB access module.
 - **Archives:** Xarchiver handles common archive types in the i3 profiles without taking over PDFs or comic-book archives.
+- **Screenshots:** `Super+p` opens Flameshot's region picker. i3 starts the tray service at login, and systemd restarts it after a crash. The `Print` bindings still use `scrot`.
+- **External displays:** Cyborg matches the ThinkVision P24q-20 by EDID and uses its native 2560×1440 mode above the laptop screen. Other HDMI displays retain the FHD fallback.
 - **Herdr:** GUI users can run [`scripts/herdr-app-nixos.sh`](scripts/herdr-app-nixos.sh) without sudo to install or update the official App and Core, adapt the App for NixOS, and register its desktop launcher. Herdr is not installed by the system or Home Manager.
 
-**Official ChatGPT Linux preview** is packaged from OpenAI's Debian distribution for the `thinkpad` profile only; other desktop profiles and the headless host do not install it. Home Manager reuses the dedicated pinned nixpkgs snapshot and preserves the app's bundled Codex instead of replacing the global Codex CLI. NixOS is not an officially supported upstream distribution.
+**Official ChatGPT Linux preview** uses OpenAI's Debian package on `cyborg`, `laptop`, `nuc`, and `thinkpad`. Home Manager takes it from the same stable nixpkgs as the host so the app's GLib can load the system's Fcitx5 GTK input module. The app keeps its bundled Codex without replacing the global CLI. NixOS is not an officially supported upstream distribution.
 
 The app and CLI share `~/.codex` by operator choice: separate executables do not imply isolated authentication, configuration, or state. The app can update its own runtime under `~/.cache/codex-runtimes/` outside Nix. Account material and state databases stay outside this repository. Future version and plugin-cache checks are tracked in [NEXT.md](NEXT.md).
 
