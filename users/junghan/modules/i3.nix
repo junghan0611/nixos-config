@@ -243,6 +243,21 @@ let
     }
   '';
 in {
+  # Start from i3; tie the tray process to the graphical session.
+  systemd.user.services.flameshot = {
+    Unit = {
+      Description = "Flameshot screenshot tray";
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "dbus";
+      BusName = "org.flameshot.Flameshot";
+      ExecStart = "${pkgs.flameshot}/bin/flameshot";
+      Restart = "on-failure";
+      RestartSec = "2s";
+    };
+  };
+
   xsession.windowManager.i3 = {
     enable = true;
 
@@ -475,7 +490,8 @@ in {
           "XF86KbdBrightnessUp" = "exec --no-startup-id ${pkgs.brightnessctl}/bin/brightnessctl --device='samsung-galaxybook::kbd_backlight' set +1";
           "XF86KbdBrightnessDown" = "exec --no-startup-id ${pkgs.brightnessctl}/bin/brightnessctl --device='samsung-galaxybook::kbd_backlight' set 1-";
 
-          # Screenshot
+          # Screenshot (Super+p is available on keyboards without Print).
+          "${mod}+p" = "exec --no-startup-id ${pkgs.systemd}/bin/systemctl --user start flameshot.service && ${pkgs.flameshot}/bin/flameshot gui";
           "Print" = "exec --no-startup-id ${pkgs.scrot}/bin/scrot '%Y-%m-%d_%H-%M-%S.png' -e 'mv $f ~/Pictures/'";
           "${mod}+Print" = "exec --no-startup-id ${pkgs.scrot}/bin/scrot -u '%Y-%m-%d_%H-%M-%S.png' -e 'mv $f ~/Pictures/'";
           "${mod}+Shift+Print" = "exec --no-startup-id ${pkgs.scrot}/bin/scrot -s '%Y-%m-%d_%H-%M-%S.png' -e 'mv $f ~/Pictures/'";
@@ -585,6 +601,7 @@ in {
       # Startup applications
       #---------------------------------------------------------------------
       startup = [
+        { command = "${pkgs.systemd}/bin/systemctl --user start flameshot.service"; notification = false; }
         # Keep the laptop display awake; manual and suspend locking still work.
         { command = "${pkgs.xset}/bin/xset ${if currentSystemName == "laptop" then "s off" else "s 10800 10800"}"; notification = false; }
         { command = "${pkgs.xset}/bin/xset ${if currentSystemName == "laptop" then "-dpms" else "dpms 0 0 18000"}"; notification = false; }
