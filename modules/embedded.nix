@@ -14,7 +14,7 @@ in {
     libusb1
     # Prefer this interpreter over the plain Python in machines/shared.nix.
     (lib.hiPrio (python3.withPackages (ps: with ps;
-      [ pyusb numpy scipy pyarrow pyserial ])))
+      [ pyusb numpy scipy pyarrow pyserial pillow ])))
   ];
 
   # Grant the active local session access to ST-LINK/V2 without sudo.
