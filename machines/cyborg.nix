@@ -2,6 +2,8 @@
 {
   imports = [ ./shared.nix ../hosts/cyborg/hardware-configuration.nix ../modules/embedded.nix ];
   networking.hostName = "cyborg";
+  # Herdr X11 requests XIM preedit callbacks for in-place composition.
+  i18n.inputMethod.fcitx5.settings.addons.xim.globalSection.UseOnTheSpot = "True";
   # Keep i3 as the default boot; replace the shared GNOME variant with XFCE.
   specialisation = lib.mkForce {
     xfce.configuration = {

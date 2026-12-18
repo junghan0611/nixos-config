@@ -76,6 +76,7 @@
           "Hotkey/TriggerKeys" = {
             "0" = "Shift+space";
             "1" = "Hangul";
+            "2" = "Menu"; # Caps Lock via caps:menu; Doom keeps its own binding.
           };
           "Hotkey/EnumerateGroupForwardKeys" = {
             "0" = "Alt+Super+BackSpace";
@@ -108,10 +109,10 @@
             "resetStateWhenFocusIn" = "No";
             "ShareInputState" = "No";
             "PreeditEnabledByDefault" = "True";
-            "ShowInputMethodInformation" = "True";
+            # Hide the input-mode popup without disabling inline composition.
+            "ShowInputMethodInformation" = "False";
             "showInputMethodInformationWhenFocusIn" = "False";
-            "CompactInputMethodInformation" = "True";
-            "ShowFirstInputMethodInformation" = "True";
+            "ShowFirstInputMethodInformation" = "False";
             "DefaultPageSize" = "5";
             "PreloadInputMethod" = "True";
             "AllowInputMethodForPassword" = "False";
