@@ -9,6 +9,13 @@
 
 ## Unreleased
 
+## v2026.12.21 — Opt-in Node 26 and host maintenance
+
+- Added `node26` and `with-node26` to all six NixOS profiles. Node 26.15.1 has a separate pin; default Node 24, pnpm, and the shared nixpkgs pin remain unchanged. Evaluated all six profiles and verified the selectors and npm child processes on Oracle AArch64.
+- Improved Korean switching and XIM inline composition: Caps Lock can trigger Fcitx5 via the Menu mapping, and input-mode popups are hidden without disabling inline preedit.
+- Added Pillow to the shared embedded Python environment.
+- Replaced stale Oracle and Docker OpenClaw handoff tasks with current host follow-ups and links to the native operations repository. Preserved Docker recovery references and clarified Caddy bind-mount checks before reload or restart.
+
 ## v2026.12.13 — Desktop input, screenshots, and QHD
 
 - Restored Korean input in ChatGPT Desktop on Cyborg. The app now comes from the host's stable nixpkgs instead of the older Ghostty pin, so its GLib can load the system Fcitx5 GTK module. Verified Fcitx5 registration and Korean input on the running desktop.
