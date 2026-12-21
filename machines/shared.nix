@@ -1,7 +1,8 @@
-{ config, pkgs, lib, currentSystem, currentSystemName, currentSystemUser, ... }:
+{ config, pkgs, lib, inputs, currentSystem, currentSystemName, currentSystemUser, ... }:
 
 let
   isOracle = currentSystemName == "oracle";
+  node26 = inputs.nixpkgs-node26.legacyPackages.${pkgs.stdenv.hostPlatform.system}.nodejs_26;
 in
 {
   imports = lib.optionals (!isOracle) [
@@ -262,6 +263,18 @@ in
     git-lfs
     python3
     nodejs
+    # Expose selectors only; the Node 26 package itself must not shadow node/npm.
+    (writeShellScriptBin "node26" ''
+      exec ${lib.getExe node26} "$@"
+    '')
+    (writeShellScriptBin "with-node26" ''
+      if [ "$#" -eq 0 ]; then
+        echo 'Usage: with-node26 <command> [args...]' >&2
+        exit 2
+      fi
+      export PATH="${lib.makeBinPath [ node26 ]}:$PATH"
+      exec -- "$@"
+    '')
     pnpm
     uv
     gh  # GitHub CLI

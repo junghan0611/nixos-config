@@ -3,6 +3,8 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    # Opt-in Node 26 only; leave the shared package baseline unchanged.
+    nixpkgs-node26.url = "github:NixOS/nixpkgs/278fc0985ac9e8660f513971a9192699f0b63dd1";
 
     # Disk management
     disko = {
