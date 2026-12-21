@@ -363,6 +363,7 @@ in
     # Oracle(헤드리스, 저장공간 민감)에서는 제외
     enca           # 26.11 Oracle AArch64 빌드는 configure 링크 실패; 다른 호스트 유지
     android-tools  # adb/fastboot (Oracle 불필요)
+    system-config-printer  # CUPS printer setup GUI
     mermaid-cli    # Mermaid diagrams (mmdc)
     d2             # D2 diagrams
     jira-cli-go    # CLI (Oracle 호스트에서 쓰지 않음)
@@ -372,6 +373,9 @@ in
     awscli2        # AWS CLI (Oracle 호스트에서 쓰지 않음)
     qemu           # ~700MB. pi-chat Gondolin micro-VM 격리 (Oracle 헤드리스 제외)
   ];
+
+  # Local CUPS for printer configuration; do not expose it on the network.
+  services.printing.enable = lib.mkIf (!isOracle) true;
 
   # Default desktop environment: i3
   # GNOME is available as specialisation.gnome
