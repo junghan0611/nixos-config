@@ -6,7 +6,7 @@
 > - 본문에 날짜가 박히기 시작하면 → **ROADMAP.md**로 옮길 때다. AGENTS.md는 "지금 어떤 상태인가"만 유지.
 > - NEXT.md의 ✅ 완료 항목이 쌓이면 → ROADMAP.md로 흘려보낸다.
 
-Operator brief for a multi-device NixOS repository across `oracle`, `nuc`, `laptop`, `thinkpad`, `cyborg`.
+Operator brief for a multi-device NixOS repository across `oracle`, `nuc`, `laptop`, `thinkpad`, `cyborg`, `tower`.
 
 ## How to read this
 
@@ -42,7 +42,8 @@ This is not generic NixOS documentation. It is the handbook for the operator (hu
 | `nuc` | home server | real machine, not disposable |
 | `laptop` | personal GUI | home-manager GUI matters |
 | `thinkpad` | work GUI | home-manager GUI matters; 로컬 AI → [THINKPAD.md](THINKPAD.md) |
-| `cyborg` | 예정된 work GUI | MSI Cyborg 15 AI A1VFK; 실기기 검증 전 → [CYBORG.md](CYBORG.md) |
+| `cyborg` | work GUI | MSI Cyborg 15 AI A1VFK → [CYBORG.md](CYBORG.md) |
+| `tower` | development desktop | [호스트 선언](machines/tower.nix) |
 
 device / time은 SessionStart hook이 자동 제공 (`device=` / `time_kst=`). 안 보이면 `cat ~/.current-device` + `TZ='Asia/Seoul' date '+%Y%m%dT%H%M%S'`. Normalization (`run.sh`): `oracle-nixos` → `oracle`; first token before `-` is the flake profile name.
 

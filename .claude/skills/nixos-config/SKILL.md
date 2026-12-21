@@ -46,10 +46,10 @@ TZ='Asia/Seoul' date '+%Y%m%dT%H%M%S'
 
 `br` 쓰지 마라. rigid tracker 대신 **agenda 스탬프**를 쓴다(이 repo 선호).
 
-## 3. 표준 rebuild / rollback (nuc/laptop/thinkpad)
+## 3. 표준 rebuild / rollback
 
 ```bash
-sudo nixos-rebuild switch --flake .#<profile>   # profile = oracle|nuc|laptop|thinkpad
+sudo nixos-rebuild switch --flake .#<profile>   # profile = oracle|nuc|laptop|thinkpad|cyborg|tower
 ```
 문제 시 rollback: `run.sh` 또는 `sudo nixos-rebuild switch --rollback`. NixOS는 generation이
 롤백 표면이다. 디스크 여유 부족하면(oracle 특히) 정리부터 — 먼저 `scripts/diskclean.sh safe --dry-run`으로 재고,
@@ -76,9 +76,7 @@ sudo nixos-rebuild switch --flake .#<profile>   # profile = oracle|nuc|laptop|th
   의존한다. 데몬 hang이면 caddy와 무관하게 agenda 000. `emacsclient -s server --eval '(+ 1 1)'`
   타임아웃이면 데몬이 근인. 복구는 **geworfen 담당자에게 entwurf 핸드오프** — 호스트 데몬을
   nixos-config에서 직접 만지지 마라.
-- **Caddyfile 편집 후 reload 아니라 `docker restart caddy`**: single-file bind-mount inode
-  함정 — atomic rename이 새 inode를 만들어 `caddy reload`가 "unchanged"로 무시한다. 재시작 후
-  `docker exec caddy grep <domain> /etc/caddy/Caddyfile`로 컨테이너가 새 내용을 보는지 확인.
+- **Caddyfile 변경 후 컨테이너가 실제로 읽는 파일부터 확인**: single-file bind mount에서는 atomic rename 뒤 이전 inode가 계속 보일 수 있다. 호스트·컨테이너 파일을 비교해 새 내용이 보이면 컨테이너에서 validate 후 reload를 검토한다. 이전 파일이 보이면 reload만 반복하지 말고 mount 복구·재시작 범위를 별도 판단한다. 적용 뒤 실제 구성과 대상·인접 URL을 검증한다.
 - **디스크 보수적으로** — oracle storage 압박의 첫 수는 `run.sh d)` 사전 점검과 영수증 보존이다.
   `oracle-reboot` 스킬에 따라 범위별 승인 후 개별 명령으로 실행한다. safe도 전체 묶음이며
   14일 조건은 복귀 세대1개 보존을 보장하지 않는다. 전체 safe/deep 대상 승인이 있을 때만 실행한다(`docker system df` 명목치 ≠ 실 회수량, builder prune이 본 회수원). safe의 `--yes`는

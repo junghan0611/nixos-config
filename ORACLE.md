@@ -13,7 +13,7 @@ Oracle에서 작업할 때 펼친다. 공통 기준은 [AGENTS.md](AGENTS.md), �
 
 ## 2. 호스트 계약
 
-- Node/npm 제공은 [hosts/oracle/configuration.nix](hosts/oracle/configuration.nix), 로그인 PATH는 [shell.nix](users/junghan/modules/shell.nix) 및 실제 사용자 환경에서 확인한다. 로그인·tmux·비대화형 SSH의 PATH가 동일하다고 가정하지 않는다. 네이티브 런타임이 기대하는 Node와 CLI 절대경로(`~/.npm-global/bin/openclaw`) 및 npm 설치 핀은 `~/.openclaw/AGENTS.md`에서 확인한다. 호스트 rebuild가 npm 런타임도 업그레이드한다는 뜻이 아니다.
+- Node/npm과 `node26`·`with-node26`은 [공용 호스트 선언](machines/shared.nix), 로그인 PATH는 [shell.nix](users/junghan/modules/shell.nix)와 실제 사용자 환경에서 확인한다. 로그인·tmux·비대화형 SSH의 PATH가 동일하다고 가정하지 않는다. 네이티브 런타임의 실행 진입점과 설치 핀은 `~/.openclaw/AGENTS.md`가 맡는다. 호스트 rebuild가 npm 애플리케이션도 업그레이드한다는 뜻이 아니다.
 - SSH·tailnet·클라우드 콘솔은 복귀 수단이다. Cloudflare의 OpenClaw 전용 connector와 RDP connector는 별도다. 한쪽의 자격·구성·프로세스를 다른 쪽에 재사용하지 않는다. 구 Caddy claw vhost와 Tailscale Serve의 OpenClaw 경로는 네이티브 접속 경로가 아니다. 복구 순서는 각 소유자 정본과 [oracle-reboot](.claude/skills/oracle-reboot/SKILL.md)를 따른다.
 - 기존 Docker 전용 Nix 선언(Entwurf 제한 SSH 키·호스트 shim, 고정 주소의 translation-server 접근 등)은 Docker 복귀 의존성이다. 이관이 곧 키·방화벽·마운트 폐기 승인은 아니다. 토큰·인증 DB·대화·로그는 공개 Git에 넣지 않는다.
 - `~/openclaw`는 `~/.openclaw`와 다르다. 보존된 Docker 데이터·설정을 삭제, 병합, 재초기화하거나 네이티브 도구로 열지 않는다. 승인된 복귀의 경우 새 writer와 포트 해제를 먼저 확인하고 보존한 정확한 컨테이너를 사용한다. 임의 Compose up/recreate나 prune으로 복귀 경계를 훼손하지 않는다. [#18 전환 영수증과 복귀점](https://github.com/junghan0611/nixos-config/blob/de0ae50c3a2d70ce54b76bdcdd2a0520d12df1b8/NEXT--18-openclaw-native.md).
