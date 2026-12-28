@@ -233,6 +233,7 @@ in
   environment.systemPackages = with pkgs; [
     # Basic tools
     cachix
+    azure-cli      # Microsoft Azure CLI (az)
     gnumake
     killall
     xclip
