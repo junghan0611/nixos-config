@@ -10,6 +10,11 @@
 
 ---
 
+## 2026-12-30 — Cyborg 카카오톡 로컬 검수 완료
+
+- NixOS 26.11의 Wine WoW64 11.0과 서명·해시를 검증한 카카오톡 Windows 설치본으로 구성했다. [Cyborg 스크립트](scripts/cyborg-kakaotalk.sh)에 전용 Wine prefix, 앱 메뉴 항목, Pretendard 저장창 글꼴 설정을 묶었다. 초기 Wine과 prefix 점유량은 합계 약 1.71 GiB였다.
+- GLG가 직접 기기를 인증하고, 채팅 갈무리, 카카오톡 입력창의 한글 입력, Wine 저장창의 한글 파일명 표시, `K:`로 받은 첨부 열기를 확인했다. `K:`는 `~/.local/share/kakaotalk/received`에 연결된다.
+
 ## 2026-11-25 — OpenClaw 기억 색인 BGE-M3 전환 (Qwen 부채 정리)
 
 - GLG 직접 승인("응응 내가 승인했어", "잠시 백업이고 끝나면 바로 지워")으로 실무 코디 `20261123T183855-3783fb`가 단독 writer로 진행했다. 운영 코디 `20261008T152203-145c2f`가 범위를 정했고, Terra `20261125T213209-b1f85c`가 읽기 전용으로 교차 확인했다. 6봇 memory search를 `qwen/qwen3-embedding-8b` 4096d에서 `baai/bge-m3` 1024d로 바꿨다. 영수증은 비공개 `~/openclaw/backups/embed-bge-m3-20261125/`.

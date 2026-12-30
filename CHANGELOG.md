@@ -9,6 +9,12 @@
 
 ## Unreleased
 
+## v2026.12.30 — KakaoTalk on Cyborg and shared tools
+
+- Added a Cyborg-only [KakaoTalk installer and launcher](scripts/cyborg-kakaotalk.sh) using Nixpkgs Wine WoW64 and a pinned official Windows installer. Verified Korean input, chat capture, Korean filenames in the save dialog, and saving and opening attachments in the dedicated receive directory. No NixOS switch or Flatpak is needed for this setup.
+- Added local CUPS and the printer configuration GUI on all hosts except Oracle. Verified driverless IPP printing on Cyborg; printer queues remain local.
+- Added Azure CLI (`az`) to all host profiles and verified `az version` on Cyborg.
+
 ## v2026.12.21 — Opt-in Node 26 and host maintenance
 
 - Added `node26` and `with-node26` to all six NixOS profiles. Node 26.15.1 has a separate pin; default Node 24, pnpm, and the shared nixpkgs pin remain unchanged. Evaluated all six profiles and verified the selectors and npm child processes on Oracle AArch64.
