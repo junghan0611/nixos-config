@@ -116,7 +116,8 @@ map_received() {
 
 configure_dialog_fonts() {
     local font_key='HKLM\Software\Microsoft\Windows NT\CurrentVersion\FontSubstitutes'
-    local face
+    local metrics_key='HKCU\Control Panel\Desktop\WindowMetrics'
+    local face icon_font face_hex
     [[ $(fc-match -f '%{family}' 'Pretendard:style=Regular:lang=ko') == Pretendard ]] ||
         die "The Cyborg Pretendard font is unavailable."
 
@@ -124,6 +125,19 @@ configure_dialog_fonts() {
     for face in 'MS Shell Dlg' 'MS Shell Dlg 2'; do
         run_wine reg.exe add "$font_key" /v "$face" /t REG_SZ /d Pretendard /f /reg:64 9>&-
     done
+
+    # ListView defaults to IconFont. Keep the LOGFONTW metrics and replace only
+    # lfFaceName, the fixed 32 WCHAR field after the first 28 bytes.
+    icon_font=$(run_wine reg.exe query "$metrics_key" /v IconFont 9>&- |
+        awk '$1 == "IconFont" && $2 == "REG_BINARY" { sub(/\r$/, "", $3); print $3 }')
+    [[ $icon_font =~ ^[[:xdigit:]]{184}$ ]] || die "Unexpected Wine IconFont format."
+    icon_font=${icon_font,,}
+    face_hex=$(printf '%s' Pretendard | iconv -f UTF-8 -t UTF-16LE | od -An -v -tx1 | tr -d '[:space:]')
+    printf -v face_hex '%-128s' "$face_hex"
+    face_hex=${face_hex// /0}
+    if [[ ${icon_font:56} != "$face_hex" ]]; then
+        run_wine reg.exe add "$metrics_key" /v IconFont /t REG_BINARY /d "${icon_font:0:56}$face_hex" /f 9>&-
+    fi
 }
 
 install_launcher() {
