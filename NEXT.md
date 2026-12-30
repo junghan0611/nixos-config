@@ -11,6 +11,7 @@
 ## 기기·공용 구성
 
 - Cyborg: GPU 추론·CUDA 캐시, 절전 복귀 뒤 NVMe, Wi-Fi·오디오/Teams·NVIDIA DP를 확인한다. 다음 ISO 때 XFCE 잠금 방지·오프라인 설치를 실검수한다. [CYBORG.md](CYBORG.md)
+- Cyborg Claude Desktop: 적용은 GLG와 조율한다. i3에서 실제 로그인과 재실행 후 로그인 유지, Fcitx5 한글 조합을 검수한다.
 - ThinkPad: 적용 상태와 계속 검수할 기기인지부터 재확인한다. Sway 실험은 i3 기본을 유지하고 별도 테스트 기기를 정한 뒤 진행한다.
 - NUC: `/nix` 이관과 XFCE 대체 부팅은 보류. 다음 큰 전환 전 용량과 현재 선언을 재확인한다. Tower 폴더 이관은 용량 측정과 dry-run부터 한다.
 - Laptop: 실제 SSH 키 접속과 공용 SSH 정책 상속을 확인한다. ChatGPT Linux 앱의 `~/.codex` 공유와 캐시 정리, Ghostty SSH/terminfo 및 전용 핀 유지 여부는 다음 버전 검수에서 확인한다.
